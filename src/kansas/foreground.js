@@ -14,9 +14,12 @@ function makeWheat(gl) {
     layout(location = 2) in vec2 variation;
     uniform vec3 ro, cameraRight, cameraUp, cameraForward;
     uniform vec2 projection;
-    uniform float time;
-    out vec2 uv;
+    uniform float time, detailRange;
+    out highp vec2 tuftUV;
+    flat out highp vec2 plantTile;
+    out highp vec2 planting;
     out float lighting, fade;
+    out vec3 aerialLight;
     out highp vec3 eyeDelta;
     void main() {
       vec2 offset = clump.xy - ro.xz;
@@ -24,6 +27,7 @@ function makeWheat(gl) {
       vec2 lateral = vec2(offset.y, -offset.x) / max(0.1,distanceXZ);
       float h = corner.y;
       vec2 pos = clump.xy + lateral * ((corner.x - 0.5) * clump.z);
+      planting=pos;
       float front = sin(dot(pos,vec2(0.31,0.125)) - time * 1.47);
       float gust = smoothstep(-0.70,0.88, front + 0.43 * sin(dot(pos,vec2(0.151,-0.21)) - time*0.83));
       float flutter = sin(time * 3.1 - dot(pos,vec2(1.17,-0.34)) + variation.y * 13.0);
@@ -35,40 +39,63 @@ function makeWheat(gl) {
       gl_Position = vec4(dot(p,cameraRight)*projection.x, dot(p,cameraUp)*projection.y, z-0.15, z);
       float tileId = variation.x;
       float tx = variation.y > 0.5 ? 1.0 - corner.x : corner.x;
-      uv = (vec2(mod(tileId,4.0),floor(tileId/4.0)) + vec2(tx,1.0-h)*0.998 + 0.001) / 4.0;
+      // A wide stand contains multiple metre-wide tufts. Keeping their scale fixed
+      // preserves the narrow ears when the observer uses a longer lens.
+      float tuftCount=tileId<12.0?max(1.0,floor(clump.z/1.13+0.5)):1.0;
+      tuftUV=vec2(tx*tuftCount,1.0-h);
+      float roadX=.16*clump.y+.65*sin(clump.y*.044)+.22*sin(clump.y*.138);
+      plantTile=vec2(tileId,float(tileId<12. && abs(clump.x-roadX)<4.1+.65*clump.z));
       float fieldTone = 0.96 + 0.055*sin(dot(pos,vec2(0.23,0.13))) + 0.033*sin(dot(pos,vec2(-0.17,0.06)));
       lighting = fieldTone * (0.76 + 0.20 * variation.y + 0.13 * gust) * (0.78 + h * 0.22);
-      fade = 1.0-smoothstep(48.0,88.0,distanceXZ);
+      fade = 1.0-smoothstep(detailRange*.68,detailRange,distanceXZ);
+      float haze=(1.0-exp(-distanceXZ*.0019))*.67;
+      float west=smoothstep(-.2,.9,dot(offset,vec2(-.87,.15))/max(.1,distanceXZ));
+      aerialLight=haze*mix(vec3(.285,.301,.267),vec3(.518,.493,.360),west);
+      lighting*=1.-haze;
     }`);
   const fs = shader(gl.FRAGMENT_SHADER, `#version 300 es
     precision mediump float;
     uniform sampler2D wheatAtlas;
     uniform highp vec3 ro;
     in highp vec3 eyeDelta;
-    in vec2 uv;
-    in float lighting, fade;
+    in highp vec2 tuftUV;
+    flat in highp vec2 plantTile;
+    in highp vec2 planting;
+    in float lighting,fade;
+    in vec3 aerialLight;
     out vec4 outColor;
     void main() {
-      vec4 c = texture(wheatAtlas, uv);
-      if (c.a < 0.016) discard;
-      // A stalk behind a utility pole is hidden by the same tapered shaft drawn in the landscape.
-      // Evaluate the two spans that fall inside the vegetation radius, in either direction.
-      highp float direction = sign(eyeDelta.z);
-      highp float start = eyeDelta.z > 0.0 ? 18.0 : -25.0;
-      float coverage = 1.0;
-      if (abs(eyeDelta.z) > 15.0) {
-        for (int span = 0; span < 2; ++span) {
-          highp float planeZ = start + direction*43.0*float(span);
-          highp float depth = (planeZ-ro.z)/eyeDelta.z;
-          highp vec2 crossPoint = ro.xy + eyeDelta.xy*depth;
-          highp float x = crossPoint.x - (5.1 + planeZ*0.16 + 0.0073*crossPoint.y);
-          highp float radius = 0.116 - 0.0036*crossPoint.y;
-          highp float feather = max(0.008,fwidth(x));
-          if (depth < 1.0 && crossPoint.y > 0.0)
-            coverage *= 1.0 - clamp((radius+0.5*feather-abs(x))/feather,0.0,1.0);
-        }
+      highp float tile=plantTile.x;
+      if(tile<12.) tile=mod(tile+floor(tuftUV.x)*5.,12.);
+      highp vec2 local=vec2(fract(tuftUV.x),tuftUV.y);
+      highp vec2 uv=(vec2(mod(tile,4.),floor(tile/4.))+local*.998+.001)*.25;
+      // Take the gradients before wrapping the tuft UV. This retains proper mip
+      // filtering at every join without blending the atlas into a flat strip.
+      vec4 c=textureGrad(wheatAtlas,uv,dFdx(tuftUV)*.2495,dFdy(tuftUV)*.2495);
+      highp vec2 slope=eyeDelta.xy*sign(eyeDelta.z)/max(.04,abs(eyeDelta.z));
+      highp vec2 angularPixel=fwidth(slope);
+      if(c.a<.012) discard;
+      float coverage=fade;
+      if(plantTile.y>.5) {
+        highp float roadX=.16*planting.y+.65*sin(planting.y*.044)+.22*sin(planting.y*.138);
+        coverage*=smoothstep(3.20,3.54,abs(planting.x-roadX));
       }
-      outColor = vec4(c.rgb * lighting, c.a) * (fade*coverage);
+      // The projected shaft centres lie on a straight line. Solve its crossing
+      // once to find the closest pole, then test that shaft at its actual depth.
+      highp float across=eyeDelta.x-.16*eyeDelta.z-.0073*eyeDelta.y;
+      if(abs(eyeDelta.z)>15. && across>3.90) {
+        highp float lineDepth=(5.1+.16*ro.z+.0073*ro.y-ro.x)/across;
+        highp float lineZ=ro.z+eyeDelta.z*lineDepth;
+        highp float poleZ=18.+43.*floor((lineZ-18.)/43.+.5);
+        highp float depth=(poleZ-ro.z)/eyeDelta.z;
+        highp vec2 crossPoint=ro.xy+eyeDelta.xy*depth;
+        highp float x=crossPoint.x-(5.1+poleZ*.16+.0073*crossPoint.y);
+        highp float radius=.116-.0036*crossPoint.y;
+        highp float feather=max(.008,abs(poleZ-ro.z)*(angularPixel.x+.0073*angularPixel.y));
+        if(depth>0. && depth<1. && crossPoint.y>0.)
+          coverage*=1.-clamp((radius+.5*feather-abs(x))/feather,0.,1.);
+      }
+      outColor=vec4(c.rgb*lighting+c.a*aerialLight,c.a)*coverage;
     }`);
   const program = gl.createProgram();
   gl.attachShader(program,vs); gl.attachShader(program,fs); gl.linkProgram(program);
@@ -177,7 +204,7 @@ function makeWheat(gl) {
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error([vs,fs].map(sh=>gl.getShaderInfoLog(sh)).join("\n") || gl.getProgramInfoLog(program));
   gl.deleteShader(vs); gl.deleteShader(fs);
   const uniforms = {};
-  for (const name of ['ro','cameraRight','cameraUp','cameraForward','projection','time','wheatAtlas'])
+  for (const name of ['ro','cameraRight','cameraUp','cameraForward','projection','time','detailRange','wheatAtlas'])
     uniforms[name] = gl.getUniformLocation(program,name);
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -194,8 +221,7 @@ function makeWheat(gl) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const clusters = [];
-  const rings = [[0,11,0.51],[11,23,0.74],[23,43,1.18],[43,67,2.05],[67,88,2.95]];
-  for (const [inner,outer,spacing] of rings) {
+  function plantRing(inner,outer,spacing) {
     for (let v = -outer; v < outer; v+=spacing) {
       for (let u = -outer; u < outer; u+=spacing) {
         let z = v + spacing * random(), x = u + spacing * random();
@@ -211,6 +237,8 @@ function makeWheat(gl) {
       }
     }
   }
+  for (const ring of [[0,11,.51],[11,23,.74],[23,43,1.18],[43,67,2.05],[67,88,2.95]])
+    plantRing(...ring);
   for (let side of [-1,1]) {
     for (let z = -54; z <= 54; z += 0.12+0.36*random()) {
       const roadX = 0.16*z + 0.65*Math.sin(z*0.044) + 0.22*Math.sin(z*0.138);
@@ -219,6 +247,10 @@ function makeWheat(gl) {
       clusters.push([x,z,0.22+0.39*random(),height,12+Math.floor(random()*4),random(),z*z+x*x]);
     }
   }
+  // Plant these after the verge to preserve the seeded near field. The last
+  // ring ends before the 292 m farmstead; the shaded canopy continues beyond.
+  for (const ring of [[88,135,3.65],[135,193,5.10],[193,258,6.70]])
+    plantRing(...ring);
   clusters.sort((a,b) => b[6]-a[6]);
   const instanceData = new Float32Array(clusters.length*6);
   clusters.forEach((c,i) => { c.pop(); instanceData.set(c,i*6); });
@@ -246,17 +278,22 @@ function makeWheat(gl) {
     // Keep distance ordering within a generously padded frustum. Rebuild on material
     // camera changes so nearby stalks, zoom-outs and vertical views stay continuous.
     const width = tanHalf*aspect;
-    const viewKey = [Math.atan2(forward[0],forward[2])*20, Math.asin(forward[1])*20,
-                     width*18,tanHalf*24,ro[2]].map(Math.floor).join('/');
+    const focalPixels=gl.drawingBufferHeight/(2*tanHalf);
+    // A 9 cm ear is about one pixel long at the outermost resolved distance.
+    const detailRange=Math.max(88,Math.min(258,.104*focalPixels));
+    const viewKey = [Math.atan2(forward[0],forward[2])*32, Math.asin(forward[1])*32,
+                     width*42,tanHalf*40,ro[2],detailRange/8].map(Math.floor).join('/');
     if (viewKey !== lastView) {
       lastView = viewKey;
       let written = 0;
+      const rangeSquared=(detailRange+9)*(detailRange+9);
       for (let i = 0; i < instanceData.length; i += 6) {
         const x=instanceData[i]-ro[0], z=instanceData[i+1]-ro[2], y=0.5*instanceData[i+3]-ro[1];
+        if(x*x+z*z>rangeSquared)continue;
         const depth=x*forward[0]+y*forward[1]+z*forward[2];
         const radius=instanceData[i+2]*0.5+2.1;
         if (depth < -radius) continue;
-        const padding=radius+0.11*(Math.abs(x)+Math.abs(z)+2);
+        const padding=radius+.066*(Math.abs(x)+Math.abs(z)+2);
         if (Math.abs(x*right[0]+y*right[1]+z*right[2]) > width*depth+padding*(1+width)) continue;
         if (Math.abs(x*up[0]+y*up[1]+z*up[2]) > tanHalf*depth+padding*(1+tanHalf)) continue;
         for (let c = 0; c < 6; c++) visible[written++] = instanceData[i+c];
@@ -273,6 +310,7 @@ function makeWheat(gl) {
     for (const [location, vector] of [[uniforms.ro,ro],[uniforms.cameraRight,right],[uniforms.cameraUp,up],[uniforms.cameraForward,forward]])
       gl.uniform3fv(location,vector);
     gl.uniform1f(uniforms.time,time);
+    gl.uniform1f(uniforms.detailRange,detailRange);
     gl.uniform2f(uniforms.projection,1/(tanHalf*aspect),1/tanHalf);
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.DEPTH_TEST);

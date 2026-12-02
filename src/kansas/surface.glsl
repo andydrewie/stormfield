@@ -14,6 +14,56 @@ float soilFootprint(vec2 dx, vec2 dy) {
     return sqrt(max(dot(dx,dx),dot(dy,dy)));
 }
 
+// In a grazing view a pixel may cross many metres of ground while still
+// resolving narrow, upright clusters of ears across its width. Integrate the
+// uppermost heads on small vertical sections of canopy before atmospheric haze.
+vec3 wheatHeads(vec3 color,vec3 ro,vec3 rd,float t,float guide,float angularPixel,float sunward) {
+    if(guide<22. || guide>3000.) return color;
+    vec2 dir=normalize(rd.xz);
+    float angular=atan(dir.x,abs(dir.y)<.000001?.000001:dir.y);
+    float baseRing=floor(log(max(guide,1.))/log(1.21));
+    vec3 grain=color*(1.055+.042*sunward)+vec3(.010,.009,.004);
+    float broadShape=n3(vec3(dir*9.7,4.17));
+    float crossShape=n3(vec3(dir*27.4,17.81));
+    for(int i=3;i>=0;i--) {
+        float radius=exp((baseRing+float(i))*log(1.21));
+        // These sample sections are fixed in world space. Neighboring sections
+        // overlap and their ears have staggered heights and independent lean.
+        vec2 section=dir*radius;
+        float clusterBed=n3(vec3(section*.021+vec2(2.74,5.49),baseRing+float(i)+11.6));
+        // Irregular sweeps of standing grain do not share a single radial front.
+        // The modulation is fixed to the meadow and continuous in azimuth.
+        radius*=1.+.104*(clusterBed-.5)+.11*(broadShape-.5)+.064*(crossShape-.5);
+        float dist=radius-dot(ro.xz,dir);
+        float y=ro.y+dist*rd.y/max(.05,length(rd.xz));
+        float px=max(.02,angularPixel*radius);
+        if(y<.53-px || y>1.13+px) continue;
+        vec2 p=ro.xz+dir*dist;
+        float verge=abs(p.x-roadX(p.y));
+        if(verge<3.40) continue;
+        float patchTone=n3(vec3(p*.24,23.7));
+        float phase=dot(p,vec2(.31,.125))-t*1.47;
+        float gust=smoothstep(-.70,.88,sin(phase)+.43*sin(dot(p,vec2(.151,-.21))-.83*t));
+        // Integer count keeps adjacent seed clusters continuous at the azimuth seam.
+        float count=floor(6.2831853*radius/.285);
+        float k=(angular/6.2831853+.5)*count;
+        float id=floor(k);
+        float seed=n3(vec3(mod(id,61.),floor(id/61.),baseRing+float(i)));
+        float top=.82+.19*seed+.14*(patchTone-.5)+.14*(clusterBed-.5)-.082*gust;
+        float bend=(.12+.45*gust)*(y-.59);
+        float side=fract(k)-.18-.57*seed-bend;
+        float crown=1.-smoothstep(.035,.27+px/.285,abs(side));
+        float stalk=mix(.32+.68*crown,.63,smoothstep(.09,.31,px));
+        float cover=(1.-smoothstep(top-.059-px*.45,top+.014+px*.45,y))*
+                    smoothstep(.53-px*.25,.72+px*.25,y);
+        float light=.87+.15*patchTone+.09*seed+.062*gust;
+        float edge=smoothstep(3.40,3.83,verge);
+        float alpha=.56*stalk*cover*edge*smoothstep(22.,48.,guide)*(1.-smoothstep(.42,1.28,px));
+        color=mix(color,grain*light,alpha);
+    }
+    return color;
+}
+
 vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
     float dist = min(12000.0, -ro.y/min(-0.0001, rd.y));
     vec2 p = ro.xz + rd.xz*dist;
@@ -33,9 +83,23 @@ vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
     float washCoordinate=lateral+.13*base+.18*(clumps-.5);
     vec2 washDx=vec2(dFdx(washCoordinate)*3.3,dx.y*.79);
     vec2 washDy=vec2(dFdy(washCoordinate)*3.3,dy.y*.79);
-    float rowsPhase=12.0*(p.x-p.y*0.16)+(base-0.5)*0.8;
-    float rowWidth=fwidth(rowsPhase);
-    vec2 parcelCell=floor(vec2(p.x/147.0,(p.y+p.x*0.03)/103.0))+4.0;
+    // Shade the top of the stand, not the dirt underneath it. The crown layer
+    // meets the foreground wheat at ear height and projects into the road margin.
+    float crownDist=min(12000.,(.84-ro.y)/min(-.0001,rd.y));
+    vec2 canopy=ro.xz+rd.xz*crownDist;
+    vec2 capDx=dFdx(canopy),capDy=dFdy(canopy);
+    float capWidth=soilFootprint(capDx,capDy);
+    float windPhase=dot(canopy,vec2(.31,.125))-1.47*t;
+    float crossPhase=dot(canopy,vec2(.151,-.21))-.83*t;
+    float oscillation=sin(windPhase)*exp(-.20*min(40.,fwidth(windPhase)))
+                +.43*sin(crossPhase)*exp(-.20*min(40.,fwidth(crossPhase)));
+    float gust=smoothstep(-.70,.88,oscillation);
+    float cropEdge=abs(canopy.x-roadX(canopy.y));
+    float capMask=smoothstep(3.44,3.84,cropEdge);
+    float angularPixel=max(.00001,lens*max(fwidth(screen.x)*aspect,fwidth(screen.y)));
+    float furrow=canopy.x-.16*canopy.y;
+    float rowWidth=fwidth(furrow);
+    vec2 parcelCell=vec2(p.x*.0051,(p.y+p.x*.14)*.0076)+4.;
     float parcelWidth=soilFootprint(dFdx(parcelCell),dFdy(parcelCell));
     float sunward=smoothstep(-0.2,0.9,-0.87*rd.x+0.15*rd.z);
     vec3 c=vec3(0.0);
@@ -90,26 +154,38 @@ vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
                          clamp(clumps*0.66+fine*0.36+base*0.16,0.0,1.0));
         c = mix(mud,verge,smoothstep(edge-0.25,edge+0.20,crossRoad)*min(1.,vergeBlend+smoothstep(edge,edge+0.29,crossRoad)));
     }
-    if (field > 0.0) {
-        mat2 swellMap=mat2(0.16,0.0,-0.022,0.32);
-        float swells=soilNoise(swellMap*p+vec2(-t*0.40,t*0.15),soilFootprint(swellMap*dx,swellMap*dy));
-        mat2 bandMap=mat2(1.4,0.0,-0.18*1.4,0.021);
-        float longBands=soilNoise(bandMap*p,soilFootprint(bandMap*dx,bandMap*dy));
-        float rows = sin(rowsPhase)*exp(-min(9.0,rowWidth*0.6));
-        float crop = clamp(0.20 + base*0.25 + clumps*0.09 + swells*0.23 + longBands*0.13
-                          + fine*0.14 + 0.065*rows,0.0,1.0);
-        vec3 wheat = mix(vec3(0.185,0.177,0.103),vec3(0.55,0.456,0.246),crop);
-        wheat *= (0.85+0.19*sunward+0.055*swells);
-        c=mix(c,wheat,field);
+    float stand=max(field,capMask);
+    if (stand > 0.0) {
+        // Lodged patches and broad wind fronts remain visible after individual
+        // ears become subpixel. Each scale is filtered in its own world units.
+        float broad=soilNoise(canopy*.011+vec2(-.017*t,.004*t),capWidth*.011);
+        mat2 swathMap=mat2(.066,.012,-.026,.103);
+        float swath=soilNoise(swathMap*canopy+vec2(-.145*t,.024*t),
+                              soilFootprint(swathMap*capDx,swathMap*capDy));
+        mat2 tillerMap=mat2(1.16,-.082,-.216,.29);
+        float tillers=soilNoise(tillerMap*canopy+vec2(.59*gust+1.1*swath,-.18*gust),
+                                soilFootprint(tillerMap*capDx,tillerMap*capDy));
+        float lodging=soilNoise(canopy*.0028+vec2(19.3,-3.7),capWidth*.0028);
+        float rowPhase=19.4*furrow+2.1*broad+.83*swath;
+        float rows=sin(rowPhase)*(1.-smoothstep(.07,.32,rowWidth));
+        float seedTint=clamp(.15+.24*broad+.28*swath+.18*tillers+.21*gust+.075*rows,0.,1.);
+        vec3 heads=mix(vec3(.257,.238,.150),vec3(.555,.469,.287),seedTint);
+        heads*=.82+.17*sunward+.14*lodging;
+        heads=wheatHeads(heads,ro,rd,t,crownDist,angularPixel,sunward);
+        c=mix(c,heads,stand);
     }
-    // The farthest field boundaries narrow into strips of fallow ground and stubble.
+    // Broad differences in ripeness cross the far acreage without exposing bare soil.
     float distant = smoothstep(130.0,480.0,dist);
     if (distant > 0.0) {
         float parcel=soilNoise(parcelCell,parcelWidth);
-        c *= 1.0+distant*(parcel-0.57)*0.35;
+        c *= 1.0+distant*(parcel-.5)*.13;
     }
     vec3 haze = mix(vec3(0.285,0.301,0.267),vec3(0.518,0.493,0.36),sunward);
     float extinction = 1.0-exp(-dist*(0.0017+0.0004*(1.0-sunward)));
+    // Golden, side-lit seed heads keep their warm reflectance through the haze.
+    // Use their optical distance instead of that of the obscured ground.
+    float cropExtinction=.72*(1.-exp(-crownDist*(.00113+.00027*(1.-sunward))));
+    extinction=mix(extinction,cropExtinction,stand);
     if (dist<125. && crossRoad<12.) {
         vec2 nearAir=ro.xz+rd.xz*((.32-ro.y)/rd.y);
         float push=sin(dot(nearAir,vec2(.31,.125))-1.47*t)
@@ -150,7 +226,8 @@ vec4 skyline(vec3 ro,vec3 rd,float t) {
             (0.0037 + 0.0064*crowns + 0.0025*forks + twigs*0.0019+fineTwigs*0.0009);
         float px = horizonWidth;
         float a = (1.0-smoothstep(height-px*0.65,height+px*0.65,rd.y)) *
-                    smoothstep(-0.0043+0.0015*crowns,-0.0008+0.0017*forks,rd.y);
+                    smoothstep((.78-ro.y)/(950.+650.*islands)+.00050*(twigs-.5)-.00024-.52*px,
+                               (.92-ro.y)/(950.+650.*islands)+.00050*(twigs-.5)+.00024+.52*px,rd.y);
         vec3 leaves = mix(vec3(0.164,0.188,0.167),vec3(0.313,0.32,0.244), sunward)
                        *(0.85+crowns*0.15+twigs*0.055+0.10*clamp(rd.y*125.0,0.0,1.0));
         vec3 canopy=vec3(horizon*264.+vec2(56.,-70.)*rd.y,rd.y*325.);
@@ -619,6 +696,16 @@ vec4 tornado(vec3 ro, vec3 rd, float t) {
     vec2 origin=track(t);
     float distanceToStorm=dot(origin-ro.xz,rd.xz);
     if(distanceToStorm<=0.) return body;
+    if(rd.y<0. && body.a>0.) {
+        // At touchdown the near face of the dust stands behind a full-height
+        // crop. Integrate the unresolved seed tips over their projected height.
+        float front=max(1.,distanceToStorm/max(.01,dot(rd.xz,rd.xz))-83.);
+        vec2 planting=ro.xz+rd.xz*front;
+        float crop=smoothstep(3.38,3.94,abs(planting.x-roadX(planting.y)));
+        float top=.79+.17*(n3(vec3(planting*.19,26.2))-.5);
+        float opening=smoothstep(top-.35,top+.82,ro.y+rd.y*front);
+        body*=mix(1.,opening,crop);
+    }
     // The large majority of the panorama never enters a shedding event's footprint.
     vec3 p=ro+rd*(distanceToStorm/max(.0001,dot(rd.xz,rd.xz)));
     if(p.y<40. || p.y>284. || abs(p.x-origin.x)>210.) return body;

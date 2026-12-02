@@ -247,9 +247,12 @@ layout(location = 1) in vec4 clump;
 layout(location = 2) in vec2 variation;
 uniform vec3 ro, cameraRight, cameraUp, cameraForward;
 uniform vec2 projection;
-uniform float time;
-out vec2 uv;
+uniform float time, detailRange;
+out highp vec2 tuftUV;
+flat out highp vec2 plantTile;
+out highp vec2 planting;
 out float lighting, fade;
+out vec3 aerialLight;
 out highp vec3 eyeDelta;
 void main() {
 vec2 offset = clump.xy - ro.xz;
@@ -257,6 +260,7 @@ float distanceXZ = length(offset);
 vec2 lateral = vec2(offset.y, -offset.x) / max(0.1,distanceXZ);
 float h = corner.y;
 vec2 pos = clump.xy + lateral * ((corner.x - 0.5) * clump.z);
+planting=pos;
 float front = sin(dot(pos,vec2(0.31,0.125)) - time * 1.47);
 float gust = smoothstep(-0.70,0.88, front + 0.43 * sin(dot(pos,vec2(0.151,-0.21)) - time*0.83));
 float flutter = sin(time * 3.1 - dot(pos,vec2(1.17,-0.34)) + variation.y * 13.0);
@@ -268,38 +272,57 @@ float z = dot(p,cameraForward);
 gl_Position = vec4(dot(p,cameraRight)*projection.x, dot(p,cameraUp)*projection.y, z-0.15, z);
 float tileId = variation.x;
 float tx = variation.y > 0.5 ? 1.0 - corner.x : corner.x;
-uv = (vec2(mod(tileId,4.0),floor(tileId/4.0)) + vec2(tx,1.0-h)*0.998 + 0.001) / 4.0;
+float tuftCount=tileId<12.0?max(1.0,floor(clump.z/1.13+0.5)):1.0;
+tuftUV=vec2(tx*tuftCount,1.0-h);
+float roadX=.16*clump.y+.65*sin(clump.y*.044)+.22*sin(clump.y*.138);
+plantTile=vec2(tileId,float(tileId<12. && abs(clump.x-roadX)<4.1+.65*clump.z));
 float fieldTone = 0.96 + 0.055*sin(dot(pos,vec2(0.23,0.13))) + 0.033*sin(dot(pos,vec2(-0.17,0.06)));
 lighting = fieldTone * (0.76 + 0.20 * variation.y + 0.13 * gust) * (0.78 + h * 0.22);
-fade = 1.0-smoothstep(48.0,88.0,distanceXZ);
+fade = 1.0-smoothstep(detailRange*.68,detailRange,distanceXZ);
+float haze=(1.0-exp(-distanceXZ*.0019))*.67;
+float west=smoothstep(-.2,.9,dot(offset,vec2(-.87,.15))/max(.1,distanceXZ));
+aerialLight=haze*mix(vec3(.285,.301,.267),vec3(.518,.493,.360),west);
+lighting*=1.-haze;
 }`);
 const fs = shader(gl.FRAGMENT_SHADER, `#version 300 es
 precision mediump float;
 uniform sampler2D wheatAtlas;
 uniform highp vec3 ro;
 in highp vec3 eyeDelta;
-in vec2 uv;
-in float lighting, fade;
+in highp vec2 tuftUV;
+flat in highp vec2 plantTile;
+in highp vec2 planting;
+in float lighting,fade;
+in vec3 aerialLight;
 out vec4 outColor;
 void main() {
-vec4 c = texture(wheatAtlas, uv);
-if (c.a < 0.016) discard;
-highp float direction = sign(eyeDelta.z);
-highp float start = eyeDelta.z > 0.0 ? 18.0 : -25.0;
-float coverage = 1.0;
-if (abs(eyeDelta.z) > 15.0) {
-for (int span = 0; span < 2; ++span) {
-highp float planeZ = start + direction*43.0*float(span);
-highp float depth = (planeZ-ro.z)/eyeDelta.z;
-highp vec2 crossPoint = ro.xy + eyeDelta.xy*depth;
-highp float x = crossPoint.x - (5.1 + planeZ*0.16 + 0.0073*crossPoint.y);
-highp float radius = 0.116 - 0.0036*crossPoint.y;
-highp float feather = max(0.008,fwidth(x));
-if (depth < 1.0 && crossPoint.y > 0.0)
-coverage *= 1.0 - clamp((radius+0.5*feather-abs(x))/feather,0.0,1.0);
+highp float tile=plantTile.x;
+if(tile<12.) tile=mod(tile+floor(tuftUV.x)*5.,12.);
+highp vec2 local=vec2(fract(tuftUV.x),tuftUV.y);
+highp vec2 uv=(vec2(mod(tile,4.),floor(tile/4.))+local*.998+.001)*.25;
+vec4 c=textureGrad(wheatAtlas,uv,dFdx(tuftUV)*.2495,dFdy(tuftUV)*.2495);
+highp vec2 slope=eyeDelta.xy*sign(eyeDelta.z)/max(.04,abs(eyeDelta.z));
+highp vec2 angularPixel=fwidth(slope);
+if(c.a<.012) discard;
+float coverage=fade;
+if(plantTile.y>.5) {
+highp float roadX=.16*planting.y+.65*sin(planting.y*.044)+.22*sin(planting.y*.138);
+coverage*=smoothstep(3.20,3.54,abs(planting.x-roadX));
 }
+highp float across=eyeDelta.x-.16*eyeDelta.z-.0073*eyeDelta.y;
+if(abs(eyeDelta.z)>15. && across>3.90) {
+highp float lineDepth=(5.1+.16*ro.z+.0073*ro.y-ro.x)/across;
+highp float lineZ=ro.z+eyeDelta.z*lineDepth;
+highp float poleZ=18.+43.*floor((lineZ-18.)/43.+.5);
+highp float depth=(poleZ-ro.z)/eyeDelta.z;
+highp vec2 crossPoint=ro.xy+eyeDelta.xy*depth;
+highp float x=crossPoint.x-(5.1+poleZ*.16+.0073*crossPoint.y);
+highp float radius=.116-.0036*crossPoint.y;
+highp float feather=max(.008,abs(poleZ-ro.z)*(angularPixel.x+.0073*angularPixel.y));
+if(depth>0. && depth<1. && crossPoint.y>0.)
+coverage*=1.-clamp((radius+.5*feather-abs(x))/feather,0.,1.);
 }
-outColor = vec4(c.rgb * lighting, c.a) * (fade*coverage);
+outColor=vec4(c.rgb*lighting+c.a*aerialLight,c.a)*coverage;
 }`);
 const program = gl.createProgram();
 gl.attachShader(program,vs); gl.attachShader(program,fs); gl.linkProgram(program);
@@ -401,7 +424,7 @@ ctx.restore();
 if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error([vs,fs].map(sh=>gl.getShaderInfoLog(sh)).join("\n") || gl.getProgramInfoLog(program));
 gl.deleteShader(vs); gl.deleteShader(fs);
 const uniforms = {};
-for (const name of ['ro','cameraRight','cameraUp','cameraForward','projection','time','wheatAtlas'])
+for (const name of ['ro','cameraRight','cameraUp','cameraForward','projection','time','detailRange','wheatAtlas'])
 uniforms[name] = gl.getUniformLocation(program,name);
 const tex = gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -418,8 +441,7 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
 const clusters = [];
-const rings = [[0,11,0.51],[11,23,0.74],[23,43,1.18],[43,67,2.05],[67,88,2.95]];
-for (const [inner,outer,spacing] of rings) {
+function plantRing(inner,outer,spacing) {
 for (let v = -outer; v < outer; v+=spacing) {
 for (let u = -outer; u < outer; u+=spacing) {
 let z = v + spacing * random(), x = u + spacing * random();
@@ -435,6 +457,8 @@ clusters.push([x,z,w,h,Math.floor(random()*12),random(),r]);
 }
 }
 }
+for (const ring of [[0,11,.51],[11,23,.74],[23,43,1.18],[43,67,2.05],[67,88,2.95]])
+plantRing(...ring);
 for (let side of [-1,1]) {
 for (let z = -54; z <= 54; z += 0.12+0.36*random()) {
 const roadX = 0.16*z + 0.65*Math.sin(z*0.044) + 0.22*Math.sin(z*0.138);
@@ -443,6 +467,8 @@ const height = 0.12 + random()*0.22 + 0.05*Math.sin(z*1.18);
 clusters.push([x,z,0.22+0.39*random(),height,12+Math.floor(random()*4),random(),z*z+x*x]);
 }
 }
+for (const ring of [[88,135,3.65],[135,193,5.10],[193,258,6.70]])
+plantRing(...ring);
 clusters.sort((a,b) => b[6]-a[6]);
 const instanceData = new Float32Array(clusters.length*6);
 clusters.forEach((c,i) => { c.pop(); instanceData.set(c,i*6); });
@@ -468,17 +494,21 @@ gl.vertexAttribDivisor(2,1);
 gl.bindVertexArray(null);
 return function drawWheat({time,ro,right,up,forward,tanHalf,aspect}) {
 const width = tanHalf*aspect;
-const viewKey = [Math.atan2(forward[0],forward[2])*20, Math.asin(forward[1])*20,
-width*18,tanHalf*24,ro[2]].map(Math.floor).join('/');
+const focalPixels=gl.drawingBufferHeight/(2*tanHalf);
+const detailRange=Math.max(88,Math.min(258,.104*focalPixels));
+const viewKey = [Math.atan2(forward[0],forward[2])*32, Math.asin(forward[1])*32,
+width*42,tanHalf*40,ro[2],detailRange/8].map(Math.floor).join('/');
 if (viewKey !== lastView) {
 lastView = viewKey;
 let written = 0;
+const rangeSquared=(detailRange+9)*(detailRange+9);
 for (let i = 0; i < instanceData.length; i += 6) {
 const x=instanceData[i]-ro[0], z=instanceData[i+1]-ro[2], y=0.5*instanceData[i+3]-ro[1];
+if(x*x+z*z>rangeSquared)continue;
 const depth=x*forward[0]+y*forward[1]+z*forward[2];
 const radius=instanceData[i+2]*0.5+2.1;
 if (depth < -radius) continue;
-const padding=radius+0.11*(Math.abs(x)+Math.abs(z)+2);
+const padding=radius+.066*(Math.abs(x)+Math.abs(z)+2);
 if (Math.abs(x*right[0]+y*right[1]+z*right[2]) > width*depth+padding*(1+width)) continue;
 if (Math.abs(x*up[0]+y*up[1]+z*up[2]) > tanHalf*depth+padding*(1+tanHalf)) continue;
 for (let c = 0; c < 6; c++) visible[written++] = instanceData[i+c];
@@ -495,6 +525,7 @@ gl.uniform1i(uniforms.wheatAtlas,0);
 for (const [location, vector] of [[uniforms.ro,ro],[uniforms.cameraRight,right],[uniforms.cameraUp,up],[uniforms.cameraForward,forward]])
 gl.uniform3fv(location,vector);
 gl.uniform1f(uniforms.time,time);
+gl.uniform1f(uniforms.detailRange,detailRange);
 gl.uniform2f(uniforms.projection,1/(tanHalf*aspect),1/tanHalf);
 gl.disable(gl.CULL_FACE);
 gl.disable(gl.DEPTH_TEST);
@@ -843,6 +874,47 @@ return mix(n3(vec3(p,18.7+dot(p,vec2(.31,-.47)))),.5,smoothstep(.40,1.85,footpri
 float soilFootprint(vec2 dx, vec2 dy) {
 return sqrt(max(dot(dx,dx),dot(dy,dy)));
 }
+vec3 wheatHeads(vec3 color,vec3 ro,vec3 rd,float t,float guide,float angularPixel,float sunward) {
+if(guide<22. || guide>3000.) return color;
+vec2 dir=normalize(rd.xz);
+float angular=atan(dir.x,abs(dir.y)<.000001?.000001:dir.y);
+float baseRing=floor(log(max(guide,1.))/log(1.21));
+vec3 grain=color*(1.055+.042*sunward)+vec3(.010,.009,.004);
+float broadShape=n3(vec3(dir*9.7,4.17));
+float crossShape=n3(vec3(dir*27.4,17.81));
+for(int i=3;i>=0;i--) {
+float radius=exp((baseRing+float(i))*log(1.21));
+vec2 section=dir*radius;
+float clusterBed=n3(vec3(section*.021+vec2(2.74,5.49),baseRing+float(i)+11.6));
+radius*=1.+.104*(clusterBed-.5)+.11*(broadShape-.5)+.064*(crossShape-.5);
+float dist=radius-dot(ro.xz,dir);
+float y=ro.y+dist*rd.y/max(.05,length(rd.xz));
+float px=max(.02,angularPixel*radius);
+if(y<.53-px || y>1.13+px) continue;
+vec2 p=ro.xz+dir*dist;
+float verge=abs(p.x-roadX(p.y));
+if(verge<3.40) continue;
+float patchTone=n3(vec3(p*.24,23.7));
+float phase=dot(p,vec2(.31,.125))-t*1.47;
+float gust=smoothstep(-.70,.88,sin(phase)+.43*sin(dot(p,vec2(.151,-.21))-.83*t));
+float count=floor(6.2831853*radius/.285);
+float k=(angular/6.2831853+.5)*count;
+float id=floor(k);
+float seed=n3(vec3(mod(id,61.),floor(id/61.),baseRing+float(i)));
+float top=.82+.19*seed+.14*(patchTone-.5)+.14*(clusterBed-.5)-.082*gust;
+float bend=(.12+.45*gust)*(y-.59);
+float side=fract(k)-.18-.57*seed-bend;
+float crown=1.-smoothstep(.035,.27+px/.285,abs(side));
+float stalk=mix(.32+.68*crown,.63,smoothstep(.09,.31,px));
+float cover=(1.-smoothstep(top-.059-px*.45,top+.014+px*.45,y))*
+smoothstep(.53-px*.25,.72+px*.25,y);
+float light=.87+.15*patchTone+.09*seed+.062*gust;
+float edge=smoothstep(3.40,3.83,verge);
+float alpha=.56*stalk*cover*edge*smoothstep(22.,48.,guide)*(1.-smoothstep(.42,1.28,px));
+color=mix(color,grain*light,alpha);
+}
+return color;
+}
 vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
 float dist = min(12000.0, -ro.y/min(-0.0001, rd.y));
 vec2 p = ro.xz + rd.xz*dist;
@@ -860,9 +932,21 @@ vec2 rutDx=vec2(dFdx(lateral),dx.y), rutDy=vec2(dFdy(lateral),dy.y);
 float washCoordinate=lateral+.13*base+.18*(clumps-.5);
 vec2 washDx=vec2(dFdx(washCoordinate)*3.3,dx.y*.79);
 vec2 washDy=vec2(dFdy(washCoordinate)*3.3,dy.y*.79);
-float rowsPhase=12.0*(p.x-p.y*0.16)+(base-0.5)*0.8;
-float rowWidth=fwidth(rowsPhase);
-vec2 parcelCell=floor(vec2(p.x/147.0,(p.y+p.x*0.03)/103.0))+4.0;
+float crownDist=min(12000.,(.84-ro.y)/min(-.0001,rd.y));
+vec2 canopy=ro.xz+rd.xz*crownDist;
+vec2 capDx=dFdx(canopy),capDy=dFdy(canopy);
+float capWidth=soilFootprint(capDx,capDy);
+float windPhase=dot(canopy,vec2(.31,.125))-1.47*t;
+float crossPhase=dot(canopy,vec2(.151,-.21))-.83*t;
+float oscillation=sin(windPhase)*exp(-.20*min(40.,fwidth(windPhase)))
++.43*sin(crossPhase)*exp(-.20*min(40.,fwidth(crossPhase)));
+float gust=smoothstep(-.70,.88,oscillation);
+float cropEdge=abs(canopy.x-roadX(canopy.y));
+float capMask=smoothstep(3.44,3.84,cropEdge);
+float angularPixel=max(.00001,lens*max(fwidth(screen.x)*aspect,fwidth(screen.y)));
+float furrow=canopy.x-.16*canopy.y;
+float rowWidth=fwidth(furrow);
+vec2 parcelCell=vec2(p.x*.0051,(p.y+p.x*.14)*.0076)+4.;
 float parcelWidth=soilFootprint(dFdx(parcelCell),dFdy(parcelCell));
 float sunward=smoothstep(-0.2,0.9,-0.87*rd.x+0.15*rd.z);
 vec3 c=vec3(0.0);
@@ -911,25 +995,33 @@ vec3 verge = mix(vec3(0.134,0.135,0.078),vec3(0.36,0.319,0.157),
 clamp(clumps*0.66+fine*0.36+base*0.16,0.0,1.0));
 c = mix(mud,verge,smoothstep(edge-0.25,edge+0.20,crossRoad)*min(1.,vergeBlend+smoothstep(edge,edge+0.29,crossRoad)));
 }
-if (field > 0.0) {
-mat2 swellMap=mat2(0.16,0.0,-0.022,0.32);
-float swells=soilNoise(swellMap*p+vec2(-t*0.40,t*0.15),soilFootprint(swellMap*dx,swellMap*dy));
-mat2 bandMap=mat2(1.4,0.0,-0.18*1.4,0.021);
-float longBands=soilNoise(bandMap*p,soilFootprint(bandMap*dx,bandMap*dy));
-float rows = sin(rowsPhase)*exp(-min(9.0,rowWidth*0.6));
-float crop = clamp(0.20 + base*0.25 + clumps*0.09 + swells*0.23 + longBands*0.13
-+ fine*0.14 + 0.065*rows,0.0,1.0);
-vec3 wheat = mix(vec3(0.185,0.177,0.103),vec3(0.55,0.456,0.246),crop);
-wheat *= (0.85+0.19*sunward+0.055*swells);
-c=mix(c,wheat,field);
+float stand=max(field,capMask);
+if (stand > 0.0) {
+float broad=soilNoise(canopy*.011+vec2(-.017*t,.004*t),capWidth*.011);
+mat2 swathMap=mat2(.066,.012,-.026,.103);
+float swath=soilNoise(swathMap*canopy+vec2(-.145*t,.024*t),
+soilFootprint(swathMap*capDx,swathMap*capDy));
+mat2 tillerMap=mat2(1.16,-.082,-.216,.29);
+float tillers=soilNoise(tillerMap*canopy+vec2(.59*gust+1.1*swath,-.18*gust),
+soilFootprint(tillerMap*capDx,tillerMap*capDy));
+float lodging=soilNoise(canopy*.0028+vec2(19.3,-3.7),capWidth*.0028);
+float rowPhase=19.4*furrow+2.1*broad+.83*swath;
+float rows=sin(rowPhase)*(1.-smoothstep(.07,.32,rowWidth));
+float seedTint=clamp(.15+.24*broad+.28*swath+.18*tillers+.21*gust+.075*rows,0.,1.);
+vec3 heads=mix(vec3(.257,.238,.150),vec3(.555,.469,.287),seedTint);
+heads*=.82+.17*sunward+.14*lodging;
+heads=wheatHeads(heads,ro,rd,t,crownDist,angularPixel,sunward);
+c=mix(c,heads,stand);
 }
 float distant = smoothstep(130.0,480.0,dist);
 if (distant > 0.0) {
 float parcel=soilNoise(parcelCell,parcelWidth);
-c *= 1.0+distant*(parcel-0.57)*0.35;
+c *= 1.0+distant*(parcel-.5)*.13;
 }
 vec3 haze = mix(vec3(0.285,0.301,0.267),vec3(0.518,0.493,0.36),sunward);
 float extinction = 1.0-exp(-dist*(0.0017+0.0004*(1.0-sunward)));
+float cropExtinction=.72*(1.-exp(-crownDist*(.00113+.00027*(1.-sunward))));
+extinction=mix(extinction,cropExtinction,stand);
 if (dist<125. && crossRoad<12.) {
 vec2 nearAir=ro.xz+rd.xz*((.32-ro.y)/rd.y);
 float push=sin(dot(nearAir,vec2(.31,.125))-1.47*t)
@@ -967,7 +1059,8 @@ float height = 0.0006 + 0.0011*islands + belt*
 (0.0037 + 0.0064*crowns + 0.0025*forks + twigs*0.0019+fineTwigs*0.0009);
 float px = horizonWidth;
 float a = (1.0-smoothstep(height-px*0.65,height+px*0.65,rd.y)) *
-smoothstep(-0.0043+0.0015*crowns,-0.0008+0.0017*forks,rd.y);
+smoothstep((.78-ro.y)/(950.+650.*islands)+.00050*(twigs-.5)-.00024-.52*px,
+(.92-ro.y)/(950.+650.*islands)+.00050*(twigs-.5)+.00024+.52*px,rd.y);
 vec3 leaves = mix(vec3(0.164,0.188,0.167),vec3(0.313,0.32,0.244), sunward)
 *(0.85+crowns*0.15+twigs*0.055+0.10*clamp(rd.y*125.0,0.0,1.0));
 vec3 canopy=vec3(horizon*264.+vec2(56.,-70.)*rd.y,rd.y*325.);
@@ -1399,6 +1492,14 @@ vec4 body=tornadoBody(ro,rd,t);
 vec2 origin=track(t);
 float distanceToStorm=dot(origin-ro.xz,rd.xz);
 if(distanceToStorm<=0.) return body;
+if(rd.y<0. && body.a>0.) {
+float front=max(1.,distanceToStorm/max(.01,dot(rd.xz,rd.xz))-83.);
+vec2 planting=ro.xz+rd.xz*front;
+float crop=smoothstep(3.38,3.94,abs(planting.x-roadX(planting.y)));
+float top=.79+.17*(n3(vec3(planting*.19,26.2))-.5);
+float opening=smoothstep(top-.35,top+.82,ro.y+rd.y*front);
+body*=mix(1.,opening,crop);
+}
 vec3 p=ro+rd*(distanceToStorm/max(.0001,dot(rd.xz,rd.xz)));
 if(p.y<40. || p.y>284. || abs(p.x-origin.x)>210.) return body;
 vec4 sheet=shedVapor(ro,rd,t,origin,t*.076+.105*sin(t*.134)+.27,-1.);
