@@ -296,7 +296,7 @@ function setup(){
   let exposure=null,skyTime=-1,sw=0,sh=0;
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   function expose(c,dw,dh,settled) {
-    const skyScale=Math.min(exposure ? .93 : .67,Math.sqrt((settled?2600000:1400000)/(dw*dh)));
+    const skyScale=Math.min(exposure ? .93 : .60,Math.sqrt((settled?2600000:1400000)/(dw*dh)));
     const width=Math.max(1,Math.round(dw*skyScale)),height=Math.max(1,Math.round(dh*skyScale));
     const resize=width!==sw||height!==sh;
     const tolerance=.035*Math.min(1,c.aspect)*c.tanHalf;
@@ -351,7 +351,9 @@ function setup(){
     }
     // Opening exposure has a bounded pixel cost even on a 3x phone. When
     // frames come in comfortably, rise to the panel's physical resolution.
-    const sceneScale=detailed?native:Math.min(native,density);
+    // Start with one inexpensive landscape exposure. The foreground and HUD
+    // are already at display resolution, and the following frame refines it.
+    const sceneScale=detailed?native:Math.min(native,exposure?density:.79);
     const displayScale=detailed?native:Math.min(native,Math.max(1.5,sceneScale*1.42));
     const dw=Math.max(1,Math.round(w*sceneScale)),dh=Math.max(1,Math.round(h*sceneScale));
     const width=Math.max(1,Math.round(w*displayScale)),height=Math.max(1,Math.round(h*displayScale));
