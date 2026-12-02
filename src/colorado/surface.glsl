@@ -2,6 +2,13 @@ float coRoad(float z){return -.204*z+1.28*sin(z*.032)+.33*sin(z*.073);}
 float coSoil(vec2 p){
     return mix(n3(vec3(p,13.7)),.50,smoothstep(.44,1.82,max(length(dFdx(p)),length(dFdy(p)))));
 }
+float rangeGust(vec2 p,float t) {
+    // Nested gust fronts have longer crests than widths and propagate downwind.
+    vec2 w=vec2(dot(p,vec2(.90,.43)),dot(p,vec2(-.43,.90)));
+    float broad=sin(w.x*.063-t*.52+.96*sin(w.y*.031+w.x*.009)+.43*sin(w.y*.075-t*.13));
+    float line=sin(w.x*.337-t*2.13+1.77*sin(w.y*.078+t*.16)+.57*sin(w.x*.051-w.y*.027));
+    return clamp(.44+.31*broad+.27*line,0.,1.);
+}
 vec3 land(vec3 ro,vec3 rd,float t,vec3 skyColor){
     float farD=min(15000.,-ro.y/min(-.0001,rd.y));
     vec2 p=ro.xz+rd.xz*farD;
@@ -14,15 +21,29 @@ vec3 land(vec3 ro,vec3 rd,float t,vec3 skyColor){
     clay+=vec3(.135,.120,.108)*(pebbles+.46*(clod-.5)) - .057*trackBurn;
     float gravel=coSoil(p*18.3);
     clay+=vec3(.112,.09,.072)*(gravel-.5);
-    float sage=coSoil(p*vec2(.59,.77));
-    float tuft=coSoil(p*vec2(2.27,1.66)+vec2(-.13*t,.067*t));
-    float cover=smoothstep(.225,.78,.51*sage+.25*groundPatch+.24*mac);
-    vec3 range=mix(vec3(.421,.297,.196),vec3(.347,.332,.201),cover);
-    range*=.72+.34*groundPatch+.21*clod+.145*tuft+.103*grit;
-    float straw=coSoil(vec2(p.x*15.8+.44*p.y,p.y*6.75)+vec2(tuft*.78,clod*1.35));
-    float sparse=smoothstep(.59,.85,straw)*(.48+.52*cover);
-    range+=vec3(.178,.140,.093)*sparse;
-    range+=vec3(.124,.100,.052)*smoothstep(.55,.79,tuft)*cover;
+    float canopy=.22+.10*(mac-.5);
+    vec2 turf=ro.xz+rd.xz*(farD*(1.-canopy/ro.y));
+    float gust=rangeGust(turf,t);
+    // Heterogeneous shortgrass, reflected light and bands of bent straw remain
+    // visible below the resolution of a single leaf.
+    float pasture=n3(vec3(turf*.047,38.3));
+    float meadow=n3(vec3(turf*.173+vec2(.52*pasture,-.39*pasture),9.72));
+    float extent=min(130.,max(length(dFdx(turf)),length(dFdy(turf))));
+    float fiber=coSoil(vec2(turf.x*4.4-turf.y*2.5,turf.x*2.4+turf.y*4.1)+
+        vec2(.55*meadow-.86*gust,.57*pasture));
+    float stems=coSoil(vec2(turf.x*13.4-turf.y*7.7,turf.x*1.95+turf.y*3.4)+fiber);
+    float cover=clamp(.52*meadow+.37*pasture+.11*fiber,.0,1.);
+    vec3 range=mix(vec3(.300,.277,.189),vec3(.436,.395,.263),cover);
+    range+=vec3(.128,.113,.070)*(fiber-.48)+vec3(.096,.080,.049)*(stems-.48);
+    float ripple=1.-smoothstep(2.5,29.,extent);
+    float flash=mix(.44,smoothstep(.19,.89,gust),ripple);
+    float reach=clamp(rd.x*.35+rd.z*.38+.50,.19,1.);
+    range+=vec3(.191,.152,.093)*(flash-.38)*(.67+.33*reach);
+    // Wider weather bands cross even the most distant fields without requiring
+    // thousands of faraway stems or introducing a cutoff at a particular zoom.
+    vec2 broad=turf*.21;
+    float broadLight=rangeGust(broad,t*.70);
+    range+=vec3(.091,.074,.042)*(broadLight-.44)*smoothstep(21.,165.,farD)*(1.-smoothstep(41.,125.,extent));
     float gravelEdge=2.96+.57*(groundPatch-.5)+.33*(mac-.5);
     // Western light casts long, diffuse contact shadows across patchy shortgrass.
     vec2 shadowKey=floor((p-vec2(.42,-.83))/3.85);
@@ -33,13 +54,25 @@ vec3 land(vec3 ro,vec3 rd,float t,vec3 skyColor){
     float across=dot(d,vec2(.866,.5));
     float width=.27+.46*bush;
     float shadow=exp(-across*across/(width*width*.88)-pow(abs(along-.45)/1.53,2.));
-    if(bush>.23&&abs(bushRoot.x-coRoad(bushRoot.y))>3.15)
-        range*=1.-.29*shadow*(1.-smoothstep(38.,115.,farD));
+    if(bush>.54&&abs(bushRoot.x-coRoad(bushRoot.y))>3.15)
+        range*=1.-.20*shadow*(1.-smoothstep(38.,115.,farD));
     vec3 c=mix(clay,range,smoothstep(gravelEdge-.18,gravelEdge+.33,road));
-    float breeze=coSoil(p*.055+vec2(-.4*t,.16*t));
-    c+=vec3(.043,.036,.018)*(breeze-.44)*cover*smoothstep(3.1,4.,road);
+    // A shallow wind-driven layer of loose soil occasionally leaves the track.
+    vec2 veilPoint=ro.xz+rd.xz*farD*(1.-.095/ro.y);
+    float wind=rangeGust(veilPoint,t);
+    float lateral=veilPoint.x-coRoad(veilPoint.y);
+    float dustStrip=exp(-.17*(lateral-1.85)*(lateral-1.85));
+    float loose=n3(vec3(veilPoint.x*.64-t*.86,veilPoint.y*.29-t*.32,4.6));
+    float powder=dustStrip*smoothstep(.55,.92,wind)*smoothstep(.31,.76,loose)
+                 *(1.-smoothstep(45.,170.,farD));
+    c=mix(c,vec3(.620,.478,.342),powder*.145);
     vec3 haze=mix(vec3(.337,.285,.293),vec3(.534,.378,.262),pow(max(dot(rd,normalize(vec3(-.499,.083,.865))),0.),3.9));
-    return mix(c,haze,.98*(1.-exp(-farD*.0026)));
+    // The horizontal sightline grazes a shallow layer of warm suspended soil.
+    // Match the distant piedmont near the geometric plane change.
+    vec2 bearing=normalize(rd.xz);
+    float skylineRelief=fb(vec3(bearing*31.,4.82));
+    haze+=vec3(.054,.042,.032)*(skylineRelief-.49);
+    return mix(c,haze,.985*(1.-exp(-farD*.00215)));
 }
 float coRectangle(vec2 p,vec2 halfSize,vec2 aa){
     vec2 a=clamp((halfSize+.5*aa-abs(p))/max(aa,vec2(.0001)),0.,1.);
@@ -63,7 +96,7 @@ vec4 coBrush(vec3 ro,vec3 rd,float t){
         float id=n3(vec3(key,7.3));
         vec2 root=(key+vec2(.14+.72*n3(vec3(key,19.)),.14+.72*n3(vec3(key,25.))))*cell;
         float s=dot(root-ro.xz,rd.xz)/max(dot(rd.xz,rd.xz),.01);
-        if(s>0.&&s<hi+1.&&id>.21&&abs(root.x-coRoad(root.y))>3.15){
+        if(s>0.&&s<hi+1.&&id>.54&&abs(root.x-coRoad(root.y))>3.15){
             float w=.21+.65*id;
             float h=.11+.61*id;
             vec2 q=vec2(dot(root-ro.xz,right),ro.y+rd.y*s);
@@ -218,6 +251,9 @@ vec4 tornado(vec3 ro,vec3 rd,float t){
             float mass=1.-length(vec3(dl.x/44.,dl.y/32.,(p.y-9.)/27.))+.69*(roll-.48)+.33*(fray-.52);
             float tail=1.-length(vec3((base.x-26.)/56.,(base.y-4.)/24.,(p.y-2.)/10.))+.55*(roll-.5);
             dust=onset*(.104*smoothstep(-.16,.60,mass)+.037*smoothstep(-.12,.70,tail))*(.43+.79*roll);
+            // Low grass, scattering and furrow relief dissolve the foot of
+            // the lofted dust into the tawny field at grazing angles.
+            dust*=smoothstep(-.32,3.1+4.7*fray,p.y);
             float bright=clamp(.54-dl.x*.009+.68*(roll-.5)+.51*(fray-.5),.0,1.);
             soil=mix(vec3(.316,.197,.170),vec3(.745,.507,.341),bright);
         }

@@ -227,6 +227,8 @@ function setup(){
   void main(){screen=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2))*2.-1.;gl_Position=vec4(screen,0.,1.);}`);
   const common=`#version 300 es
   precision highp float;
+  precision highp int;
+  precision highp sampler2D;
   precision highp sampler3D;
   in vec2 screen; out vec4 pixel;
   uniform vec3 ro,fw,rt,up;
@@ -262,14 +264,19 @@ function setup(){
   uniform vec3 cacheRight,cacheUp,cacheForward;
   uniform vec2 cacheScale;
 /* SURFACE */
+  vec3 compositeLayer(vec3 background,vec4 layer){
+    // A singular volume sample must never erase a valid sky or water pixel.
+    if(any(isnan(layer))||any(isinf(layer)))return background;
+    return background*(1.-clamp(layer.a,0.,1.))+layer.rgb;
+  }
   void main(){
     vec3 rd=normalize(fw+(rt*screen.x*aspect+up*screen.y)*lens);
     vec2 skyUV=.5+cacheScale*vec2(dot(rd,cacheRight),dot(rd,cacheUp))/max(dot(rd,cacheForward),.01);
-    vec3 bg=rd.y>=0.?texture(skyMap,skyUV).rgb:land(ro,rd,t,vec3(.6,.61,.53));
+    vec3 bg=rd.y>=0.?textureLod(skyMap,skyUV,0.).rgb:land(ro,rd,t,vec3(.6,.61,.53));
     vec4 v=tornado(ro,rd,t);
-    bg=bg*(1.-v.a)+v.rgb;
+    bg=compositeLayer(bg,v);
     vec4 structures=skyline(ro,rd,t);
-    bg=bg*(1.-structures.a)+structures.rgb;
+    bg=compositeLayer(bg,structures);
     /* FINISH */
     float film=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
 /* GRADE */

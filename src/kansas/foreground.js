@@ -49,7 +49,7 @@ function makeWheat(gl) {
     in float lighting, fade;
     out vec4 outColor;
     void main() {
-      vec4 c = texture(wheatAtlas, uv, -0.33);
+      vec4 c = texture(wheatAtlas, uv);
       if (c.a < 0.016) discard;
       // A stalk behind a utility pole is hidden by the same tapered shaft drawn in the landscape.
       // Evaluate the two spans that fall inside the vegetation radius, in either direction.
@@ -294,6 +294,8 @@ function makeChaff(gl) {
   uniform vec3 ro,rt,up,fw;
   uniform vec2 lens;
   out vec4 shade;
+  out vec2 shapeUV;
+  flat out float shape;
   float hash(float n){ return fract(sin(n*17.529+1.61)*14872.217); }
   void main(){
     float seed=float(gl_InstanceID)+1.;
@@ -305,16 +307,29 @@ function makeChaff(gl) {
         (hash(seed+45.)-.5)*39.+drift*.28+sin(t*.94+seed)*.22);
     vec2 v=vec2(dot(p-ro,rt),dot(p-ro,up));
     float z=dot(p-ro,fw);
-    float phase=t*(2.+hash(seed)*2.)+seed;
-    vec2 along=normalize(vec2(.7+.3*cos(phase),sin(phase)))*(.017+.014*hash(seed+7.));
-    vec2 across=vec2(-along.y,along.x)*(.08+.13*abs(cos(phase*.89)));
-    v+=gl_VertexID==0?-along:gl_VertexID==1?along*.75+across:along-across;
+    shape=hash(seed+4.);
+    float phase=t*(1.4+hash(seed)*2.1)+seed;
+    float wind=sin(.31*p.x+.125*p.z-1.47*t)+.43*sin(.151*p.x-.21*p.z-.83*t);
+    fade*=smoothstep(-.79,.83,wind)*smoothstep(.72,2.25,z);
+    shapeUV=vec2((gl_VertexID%2)*2-1,(gl_VertexID/2)*2-1);
+    vec2 along=normalize(vec2(.7+.3*cos(phase),sin(phase)))*(.010+.020*pow(shape,1.5));
+    vec2 across=vec2(-along.y,along.x)*(.09+.21*(1.-shape)*abs(cos(phase*.89)));
+    v+=along*shapeUV.x+across*shapeUV.y;
     gl_Position=vec4(v*lens,z-.12,z);
-    shade=vec4(mix(vec3(.24,.22,.132),vec3(.59,.50,.28),.5+.5*cos(phase)),.74*fade);
+    shade=vec4(mix(vec3(.24,.22,.132),vec3(.59,.50,.28),.5+.5*cos(phase)),.63*fade);
   }`,`#version 300 es
   precision mediump float;
-  in vec4 shade;out vec4 color;
-  void main(){color=shade;}`];
+  in vec4 shade;
+  in vec2 shapeUV;
+  flat in float shape;
+  out vec4 color;
+  void main(){
+    float u=shapeUV.x, bend=shape>.57?.22*u*u:-.18*u;
+    float width=mix(sqrt(max(0.,1.-u*u)),.84*(1.-.68*abs(u)),shape);
+    float edge=width-abs(shapeUV.y-bend);
+    float footprint=max(.03,fwidth(edge));
+    color=vec4(shade.rgb,shade.a*clamp(.5+edge/footprint,0.,1.));
+  }`];
   sources.forEach((source,i)=>{
     const s=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);
     gl.shaderSource(s,source);gl.compileShader(s);
@@ -330,7 +345,7 @@ function makeChaff(gl) {
     gl.uniform3fv(u.ro,c.ro);gl.uniform3fv(u.rt,c.right);gl.uniform3fv(u.up,c.up);gl.uniform3fv(u.fw,c.forward);
     gl.uniform2f(u.lens,1/(c.tanHalf*c.aspect),1/c.tanHalf);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,3,53);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,34);
     gl.disable(gl.BLEND);
   };
 }

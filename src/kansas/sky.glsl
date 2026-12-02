@@ -145,11 +145,16 @@ vec3 sky(vec3 rd, float t) {
         float curtain=(1.-smoothstep(.29,.63,p.y))*smoothstep(.22,.73,fw);
         float trailing = smoothstep(-.17,.30,p.x+.12*(macro-.5));
         float shaftBody = smoothstep(.08,.53,p.x+.036*p.y+.09*(macro-.5));
-        float shafts = fb(vec3((p.x-.18*p.y)*7.8, p.y*1.8,9.+t*.008));
-        float threads = n3(vec3((p.x-.30*p.y)*84.,p.y*2.3,8.2+t*.018));
-        float narrowShaft = .6*n3(vec3((p.x-.32*p.y)*16.,p.y*2.2,3.4))
-                          +.4*n3(vec3((p.x-.32*p.y)*34.,p.y*2.1,7.5));
-        float stalk = p.x-.31*p.y;
+        // Wind shear bends successive precipitation shafts by different amounts.
+        float shear=.17*p.y+.045*p.y*sin(4.8*p.x+.043*t)+.013*(macro-.5)+.009*(q-.5);
+        float rainX=p.x-shear;
+        float shafts = fb(vec3(rainX*7.8,p.y*2.1,9.+t*.008));
+        float finePhase=(rainX-.095*p.y)*69.;
+        float threads=mix(n3(vec3(finePhase,p.y*3.2,8.2+t*.018)),.5,
+                          smoothstep(.25,1.0,fwidth(finePhase)));
+        float narrowShaft = .6*n3(vec3((rainX-.12*p.y)*16.,p.y*2.2,3.4))
+                          +.4*n3(vec3((rainX-.12*p.y)*34.,p.y*2.1,7.5));
+        float stalk=rainX-.11*p.y;
         float ribbon = .16+.84*exp(-skySquare((stalk-.46-.029*(macro-.5))/.155));
         float streak=trailing*curtain*ribbon*(narrowShaft-.48+.40*(threads-.5));
         float rain = curtain*trailing*(.28*shaftBody+

@@ -6,7 +6,8 @@ float roadX(float z) {
 float soilNoise(vec2 p, float footprint) {
     if (footprint >= 2.3) return 0.5;
     p = mat2(0.857,0.515,-0.515,0.857) * p;
-    return mix(n3(vec3(p,18.7)),0.5,smoothstep(0.4,2.3,footprint));
+    // An oblique cut through the noise volume avoids broad aligned lattice faces.
+    return mix(n3(vec3(p,18.7+dot(p,vec2(.31,-.47)))),.5,smoothstep(.40,1.85,footprint));
 }
 
 float soilFootprint(vec2 dx, vec2 dy) {
@@ -22,14 +23,16 @@ vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
     // Compute ground-space footprints before branching at material boundaries.
     vec2 dx=dFdx(p), dy=dFdy(p);
     float width=soilFootprint(dx,dy);
-    float base=soilNoise(p*0.13,width*0.13);
-    float clumps=soilNoise(p*1.3,width*1.3);
+    vec2 bedScale=vec2(.30,.105);
+    float base=soilNoise(p*bedScale,soilFootprint(dx*bedScale,dy*bedScale));
+    vec2 clumpScale=vec2(2.15,.84);
+    float clumps=soilNoise(p*clumpScale+vec2(2.4*base,-1.1*base),soilFootprint(dx*clumpScale,dy*clumpScale));
     float fine=soilNoise(p*13.0,width*13.0);
     float field=smoothstep(3.16+0.17*base,3.72+0.2*clumps,crossRoad);
     vec2 rutDx=vec2(dFdx(lateral),dx.y), rutDy=vec2(dFdy(lateral),dy.y);
-    float washCoordinate=lateral+0.17*base;
-    vec2 washDx=vec2(dFdx(washCoordinate)*12.0,dx.y*0.68);
-    vec2 washDy=vec2(dFdy(washCoordinate)*12.0,dy.y*0.68);
+    float washCoordinate=lateral+.13*base+.18*(clumps-.5);
+    vec2 washDx=vec2(dFdx(washCoordinate)*3.3,dx.y*.79);
+    vec2 washDy=vec2(dFdy(washCoordinate)*3.3,dy.y*.79);
     float rowsPhase=12.0*(p.x-p.y*0.16)+(base-0.5)*0.8;
     float rowWidth=fwidth(rowsPhase);
     vec2 parcelCell=floor(vec2(p.x/147.0,(p.y+p.x*0.03)/103.0))+4.0;
@@ -42,7 +45,7 @@ vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
         float rut = 1.0 - smoothstep(0.12, 0.38, ruts + 0.12*(clumps-0.5));
         float bankStrength = soilNoise(vec2(lateral*2.2,p.y*0.35)+13.0,soilFootprint(rutDx*vec2(2.2,0.35),rutDy*vec2(2.2,0.35)));
         float trackBank = (1.0-smoothstep(0.035,0.16,abs(ruts-0.30)))*(0.011+0.035*bankStrength);
-        float pack = soilNoise(vec2(lateral*9.0,p.y*0.45),soilFootprint(rutDx*vec2(9.,0.45),rutDy*vec2(9.,0.45)));
+        float pack = soilNoise(vec2(lateral*4.4+clumps*.4,p.y*.66),soilFootprint(rutDx*vec2(4.4,.66),rutDy*vec2(4.4,.66)));
         vec3 mud = vec3(0.345,0.286,0.213) * (0.57 + 0.44*base + 0.34*clumps + 0.20*fine + 0.14*grit);
         mud *= 1.0 - rut*(0.03+0.22*pack);
         mud += vec3(0.7,0.62,0.46)*(trackBank+0.145*(fine-0.5)+0.15*(grit-0.48));
@@ -55,10 +58,10 @@ vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
             vec2 q = fract(stones) - vec2(0.17+0.68*s0,0.16+0.68*n3(vec3(cell,39.)));
             q.x *= 0.70+0.23*s0;
             float rock = 0.047+0.10*s0*s0;
-            float fw = clamp(length((abs(dx)+abs(dy))*vec2(0.70+0.23*s0,1.0)*6.8),0.035,0.13);
+            float fw = max(0.021,soilFootprint(dx*vec2(0.70+0.23*s0,1.0),dy*vec2(0.70+0.23*s0,1.0))*6.8);
             float face = (1.-smoothstep(rock-fw*0.4,rock+fw*0.6,length(q)));
             float shadow = 1.-smoothstep(rock*0.7,rock+fw,length(q-vec2(0.025,-0.023)));
-            float fade = (1.0-smoothstep(16.0,34.0,dist))*(1.0-rut*0.53);
+            float fade = (1.-smoothstep(.19,.68,fw))*(1.-smoothstep(16.,34.,dist))*(1.-rut*.53);
             mud *= 1.0-0.21*fade*shadow;
             mud += fade*face*vec3(0.108,0.096,0.072)*(0.45+0.7*s0);
         }
@@ -69,11 +72,17 @@ vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
         mud = mix(mud,vec3(0.265,0.264,0.147)*(0.72+0.65*fine),0.58*dustyWeeds);
         // Irregular gravel banks collect between the wheel lanes. Washed-out grooves
         // follow the direction of travel and cut obliquely across the shoulders.
-        float wash = soilNoise(vec2(washCoordinate*12.,p.y*0.68),soilFootprint(washDx,washDy));
+        float wash = soilNoise(vec2(washCoordinate*3.3,p.y*.79),soilFootprint(washDx,washDy));
         float aggregate = soilNoise(p*5.1 + 8.73,width*5.1);
         float shoulder = smoothstep(1.2,2.7,crossRoad);
-        float erosion = smoothstep(0.41,0.69,aggregate*0.3+wash*0.7);
-        mud *= 0.90 + 0.16*aggregate + (erosion-0.43)*(0.12+0.15*shoulder);
+        // Gravel settles in short grooves inside the wheel lanes. Their narrow
+        // transverse dimension remains visible at grazing angles.
+        vec2 granules=vec2(29.*lateral+1.6*clumps,3.3*p.y+.73*base);
+        float grainSize=soilFootprint(rutDx*vec2(29.,3.3),rutDy*vec2(29.,3.3));
+        float gravel=soilNoise(granules,grainSize);
+        mud+=vec3(.087,.078,.064)*(gravel-.5)*(.72+.28*shoulder);
+        float erosion = smoothstep(0.41,0.69,aggregate*.60+wash*.40);
+        mud *= 0.90 + 0.16*aggregate + (erosion-0.43)*(.08+.10*shoulder);
         float narrowGrass = smoothstep(0.47,0.78,0.55*clumps+0.45*bankStrength);
         float vergeBlend = 0.40+0.71*narrowGrass;
         float edge = 2.51 + 0.63*(clumps-0.5) + 0.61*(base-0.5)+0.15*(aggregate-0.5);
@@ -129,7 +138,7 @@ vec4 skyline(vec3 ro,vec3 rd,float t) {
     vec4 c = vec4(0.0);
     float sunward = smoothstep(-0.2,0.9,-0.87*rd.x+0.15*rd.z);
     // Distant cottonwood shelterbelts break the line of the prairie.
-    if(rd.y > -0.0034 && rd.y < 0.0162+horizonWidth) {
+    if(rd.y > -0.0052 && rd.y < 0.019+horizonWidth) {
         vec2 horizon = normalize(rd.xz);
         float islands = n3(vec3(horizon*10.3,2.13));
         float crowns = n3(vec3(horizon*137.,13.));
@@ -141,9 +150,12 @@ vec4 skyline(vec3 ro,vec3 rd,float t) {
             (0.0037 + 0.0064*crowns + 0.0025*forks + twigs*0.0019+fineTwigs*0.0009);
         float px = horizonWidth;
         float a = (1.0-smoothstep(height-px*0.65,height+px*0.65,rd.y)) *
-                    smoothstep(-0.0033+0.0011*crowns,-0.0011+0.0012*crowns,rd.y);
+                    smoothstep(-0.0043+0.0015*crowns,-0.0008+0.0017*forks,rd.y);
         vec3 leaves = mix(vec3(0.164,0.188,0.167),vec3(0.313,0.32,0.244), sunward)
                        *(0.85+crowns*0.15+twigs*0.055+0.10*clamp(rd.y*125.0,0.0,1.0));
+        vec3 canopy=vec3(horizon*264.+vec2(56.,-70.)*rd.y,rd.y*325.);
+        float foliage=n3(canopy);
+        leaves*=1.+.26*(foliage-.5)*(1.-smoothstep(.0015,.0035,horizonWidth));
         float fringe = smoothstep(height-0.002,height,rd.y);
         a *= 1.0-fringe*0.48*smoothstep(0.49,0.76,fineTwigs);
         c = vec4(leaves*a,a);
@@ -299,12 +311,13 @@ float debrisSpecks(vec3 point, vec2 footPos, float t, float size, float footprin
     id.x=mod(id.x,19.);
     vec3 seed=fract(sin(dot(id,vec2(29.47,107.383))+vec3(.19,1.71,4.77))*2153.73);
     vec2 delta=(fract(sheet)-(.15+.70*seed.xy))*vec2(6.283*length(rel)/19.,10.)*size;
-    float radial=max(.17,seed.z*.51);
+    float radial=.073+.18*seed.z;
     float area=radial*radial+.30*footprint*footprint;
     delta.x-=delta.y*(seed.y-.5)*1.2;
     delta.y*=1.28;
-    float heightFade=smoothstep(3.,19.,y)*(1.-smoothstep(48.+18.*seed.y,85.,y));
-    return .78*heightFade*exp(-dot(delta,delta)/area)*radial*radial/area;
+    float heightFade=smoothstep(2.,10.,y)*(1.-smoothstep(22.+11.*seed.y,52.,y));
+    float sparse=smoothstep(.46,.87,seed.x)*smoothstep(.13,.80,radial/max(footprint,.01));
+    return .55*sparse*heightFade*exp(-dot(delta,delta)/area)*radial*radial/area;
 }
 
 vec4 tornadoBody(vec3 ro, vec3 rd, float t) {
@@ -404,7 +417,7 @@ vec4 tornadoBody(vec3 ro, vec3 rd, float t) {
             float relief=.54*ribbon+.46*wisps;
             if(detail>.015) relief=mix(relief,n3(vec3(ribDir*7.+vec2(.9*ribbon,1.1*ripple),
                                                   p.y*.025-t*.16)),detail*.75);
-            float braid=1.-smoothstep(.035,.26,abs(relief-.49));
+            float braid=smoothstep(.22,.78,relief);
             float rag=.33*(billow-.5)+.22*(ripple-.5)+.11*(wisps-.5)+.23*(ribbon-.5);
             float shape=rad*(.96+rag+.105*(braid-.4));
             float gap=(r-shape)/max(2.7,rad*.20);
@@ -478,7 +491,13 @@ vec4 tornadoBody(vec3 ro, vec3 rd, float t) {
     // Evaluate the finest filaments at the optical surface. They keep their material
     // coordinates as the camera moves without aliasing between ray-march slices.
     if(detail>.015 && condMoment.y>.018) {
-        vec3 p=ro+rd*(condMoment.x/max(.0001,condMoment.y));
+        // Anchor the fine texture to the curving near surface. The weighted depth
+        // alone jumps between integration slices at low optical depth.
+        float hPlane=(planeY-foot)/(300.-foot);
+        float skinR=vortexRadius(hPlane);
+        float shellDepth=closest-.87*sqrt(max(0.,skinR*skinR-offset2)/rr);
+        float depth=mix(shellDepth,condMoment.x/condMoment.y,.24);
+        vec3 p=ro+rd*depth;
         float h=p.y/300.;
         vec2 v=p.xz-origin-vortexBend(h,t);
         float spin=p.y*.022-.27*t-h*2.1-.32*sin(5.8*h-.22*t);
@@ -486,9 +505,10 @@ vec4 tornadoBody(vec3 ro, vec3 rd, float t) {
         float rise=p.y-6.7*t;
         float w=n3(vec3(rdir*3.7,rise*.032));
         float b=n3(vec3(rdir*8.3+vec2(1.7*w,-.72*w),rise*.036));
-        float thin=n3(vec3(rdir*19.+vec2(1.3*b+w,2.0*w-b),rise*.055));
-        float thread=1.-smoothstep(.013,.31,abs(thin-.47));
-        float streaming=(.077*(b-.52)+.047*(thread-.45))*(.37+.72*w);
+        float angularPixel=rayFootprint*depth/max(3.,length(v));
+        float resolve=1.-smoothstep(.22,.82,angularPixel*17.);
+        float thin=n3(vec3(rdir*17.+vec2(1.3*b+w,2.*w-b),rise*.061));
+        float streaming=(.054*(b-.5)+.047*(thin-.5)*resolve)*(.40+.58*w);
         float strength=detail*condMoment.y*smoothstep(.01,.22,sum.a)*
                        (1.-smoothstep(263.,320.,p.y));
         sum.rgb+=vec3(1.,1.,.94)*streaming*strength;
@@ -501,10 +521,10 @@ vec4 tornadoBody(vec3 ro, vec3 rd, float t) {
         vec2 curl=vec2(rel.x*cos(spin)-rel.y*sin(spin),rel.x*sin(spin)+rel.y*cos(spin));
         vec3 q=vec3(curl.x,p.y/dustSize-3.1*t,curl.y)*.11;
         float w=n3(q*.50);
-        vec3 rolled=q*(1.1+.28*w)+vec3(1.65*w,.69*sin(2.1*w+q.x),1.12*w);
+        vec3 rolled=q*1.12+vec3(1.65*w,.69*sin(2.1*w+q.x),1.12*w);
         float mound=n3(rolled), lit=n3(rolled+vec3(-.42,.52,-.13));
         float grit=n3(rolled*2.6+vec3(1.3*mound,-1.6*mound,mound));
-        float illumination=(mound-lit)*.090+(grit-.50)*.055;
+        float illumination=(mound-lit)*.085+(grit-.50)*.041;
         sum.rgb+=vec3(1.,.92,.74)*illumination*detail*dustAlpha;
     }
     if(planeY<94.*dustSize && t>3.) {

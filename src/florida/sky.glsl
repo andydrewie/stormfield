@@ -24,7 +24,7 @@ float flCloudDetail(vec3 p,float t) {
 vec3 sky(vec3 rd,float t) {
     float elev=max(rd.y,0.0);
     vec3 sun=normalize(vec3(-0.76,0.49,-0.36));
-    float mu=max(dot(rd,sun),0.0);
+    float mu=clamp(dot(rd,sun),0.,1.);
     vec3 horizon=mix(vec3(0.69,0.81,0.81),vec3(0.90,0.90,0.79),pow(mu,5.));
     vec3 skyBlue=mix(horizon,vec3(0.215,0.492,0.700),1.-exp(-elev*3.75));
     skyBlue+=vec3(0.35,0.33,0.23)*(0.13*pow(mu,19.)+0.29*pow(mu,260.)
@@ -62,7 +62,9 @@ vec3 sky(vec3 rd,float t) {
     }
     vec3 color=sum.rgb+(1.-sum.a)*skyBlue;
     // An offshore shower, visible through the light-filled spray.
-    float az=atan(rd.x,rd.z);
+    // The offshore shower only contributes when the ray points seaward.
+    // The accepted rays here have rd.z>0 (the cloud interval was nonempty).
+    float az=atan(rd.x/max(.0001,rd.z));
     float veil=exp(-flSquare((az-0.28+0.25*elev)/0.43))*smoothstep(-0.012,0.024,elev)*(1.-smoothstep(0.19,0.43,elev));
     float rain=n3(vec3((az-elev*0.14)*17.-t*0.021,elev*2.,8.3));
     float filaments=n3(vec3((az-elev*0.13)*61.-t*0.053,elev*3.3,14.));
