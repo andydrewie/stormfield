@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101414"><title>Stormfield — Kansas Supercell</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101414"><title>Stormfield — Prairie supercell</title>
 <style>
 :root{color-scheme:dark;--mint:#b8e2c2;--ink:#e9ece8;--dim:#94a19b;--line:#333c37;--mono:"IBM Plex Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace}*{box-sizing:border-box}body{margin:0;background:#101413;color:var(--ink);font:14px "Inter","Segoe UI",Arial,sans-serif}header,main,footer{width:calc(100% - clamp(32px,6vw,112px));max-width:1920px;margin:auto}header{height:78px;display:flex;align-items:center;justify-content:space-between}.brand,.row,.help,.state,.place,.badge,.readouts,.controls,.rightTools,.mark,.wind,.look{display:flex;align-items:center}.brand{gap:12px;font-size:25px;font-weight:640;letter-spacing:-1.15px}.mark{width:38px;height:38px;justify-content:center;color:var(--mint)}.brand small{font:10px var(--mono);letter-spacing:1.8px;color:var(--dim);border-left:1px solid var(--line);padding-left:18px;margin-left:5px}.state,.badge,.place,.tiny,footer,.cam,.bearing{font:10px var(--mono);letter-spacing:1.25px;text-transform:uppercase}.state,.badge{gap:9px}.dot{display:inline-block;width:6px;height:6px;background:var(--mint);border-radius:50%;box-shadow:0 0 7px #a7e6b446}.state{color:#b1bdb4}.frame{border:1px solid #384039;border-radius:12px;overflow:hidden;background:#181e1b}.view{height:clamp(405px,calc(100svh - 202px),1100px);position:relative;background:#454e48;overflow:hidden;isolation:isolate}.view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}.view canvas.dragging{cursor:grabbing}.view canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-4px}.hud{pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,#06100e70,transparent 32%,transparent 76%,#080e0d6b);color:#f2f4ea}.topline,.bottomline{position:absolute;left:clamp(20px,2.6vw,48px);right:clamp(20px,2.6vw,48px);display:flex;justify-content:space-between}.topline{top:clamp(23px,3.6vh,42px);align-items:flex-start}.place{font-weight:bold;letter-spacing:2px;gap:8px;color:#cbd8c7}.place:before{content:"";width:20px;height:2px;background:var(--mint)}h1{font-weight:480;font-size:clamp(36px,4.2vw,73px);letter-spacing:-.06em;line-height:1.08;margin:10px 0}.coords{font:11px var(--mono);letter-spacing:1.1px;color:#d6dbce}.badge{background:#141d194f;border:1px solid #c7d5c33b;padding:8px 11px;border-radius:5px;backdrop-filter:blur(6px);font-size:9px}.bottomline{bottom:24px;align-items:flex-end}.cam,.bearing{display:flex;align-items:center;gap:9px;text-shadow:0 1px 3px #101914}.cam{font-size:10px;letter-spacing:1.5px}.cam svg{color:var(--mint)}.bearing{gap:10px}.ticks{width:72px;height:6px;border-bottom:1px solid #d9e1d580;background:repeating-linear-gradient(90deg,#dee6dd9c 0 1px,transparent 1px 9px)}svg{display:block;flex:none}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.controls{padding:12px 19px;gap:16px;min-height:62px}.rightTools{margin-left:auto;gap:8px}button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer;border-radius:5px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center}button:hover{background:#ffffff12}button:focus-visible{outline:2px solid var(--mint)}#play{color:#17291d;background:var(--mint);width:35px;height:35px}#play:hover{background:#d5f5dc}.clock{font:13px var(--mono);letter-spacing:.7px;font-variant-numeric:tabular-nums}.sep{height:20px;width:1px;background:var(--line)}.wind{gap:9px;color:#afbbb1;font:11px var(--mono)}.zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px}.zoom output{min-width:37px;text-align:center;font:11px var(--mono)}.zoom button{height:30px;min-width:30px}.zoom svg{width:13px}.help{gap:22px;color:#a0aaa3}.help span,.engine{display:inline-flex;align-items:center;gap:8px}footer{display:flex;align-items:center;justify-content:space-between;height:48px;color:#748079;text-transform:none;font:11px "Inter","Segoe UI",Arial,sans-serif;letter-spacing:.15px}footer .icon{width:14px;height:14px;color:#8b988f}.engine{font:9px var(--mono);letter-spacing:1.3px;text-transform:uppercase}kbd{font:10px var(--mono);border:1px solid #536058;border-radius:3px;padding:0 3px}.touch{display:none!important}.fallback{position:absolute;inset:40% 15% auto;text-align:center;background:#17211eed;border-radius:8px;padding:18px}.nohud .hud{display:none}.frame:fullscreen{border:0;border-radius:0;display:flex;flex-direction:column}.frame:fullscreen .view{flex:1}.frame:fullscreen .controls{flex-shrink:0}.clean .controls,.clean .hud{display:none}.clean .view{height:100svh}.clean header,.clean footer{display:none}.clean main{width:100%;max-width:none}.clean .frame{border:0;border-radius:0}.restore{display:none;position:absolute;right:15px;bottom:15px;background:#1220198c;color:#eff7eb}.clean .restore{display:flex;opacity:.3}.clean .restore:hover,.clean .restore:focus{opacity:1}
 @media(pointer:coarse){.desktop{display:none!important}.touch{display:inline-flex!important}}
@@ -46,6 +46,33 @@
   .controls { gap: 1px; padding: 5px 3px; }
   .bottomline { left: 12px; right: 137px; }
 }
+
+.header-actions { display: flex; align-items: center; gap: 22px; }
+#sceneButton { min-height: 44px; padding: 0 15px; border: 1px solid var(--line); border-radius: 8px; gap: 9px; }
+#sceneButton[aria-expanded="true"], #sceneButton:hover { border-color: #6c8071; background: #1d2821; }
+.scene-picker { box-sizing: border-box; width: min(430px, calc(100vw - 28px)); max-height: calc(100dvh - 36px); padding: 20px; overflow-y: auto; border: 1px solid #465249; border-radius: 14px; background: #19201c; color: var(--ink); box-shadow: 0 16px 80px #0009; }
+.scene-picker::backdrop { background: #08100cc9; }
+.scene-picker-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 10px; }
+.scene-picker h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.5px; font-weight: 570; margin: 0; }
+#closeScenes { width: 44px; height: 44px; }
+.scene-list { display: grid; gap: 6px; }
+.scene-link { display: flex; align-items: center; gap: 13px; min-height: 64px; padding: 8px 12px; color: var(--ink); text-decoration: none; border: 1px solid transparent; border-radius: 8px; }
+.scene-link:hover { background: #26302a; }
+.scene-link:focus-visible { outline: 2px solid var(--scene-accent); outline-offset: -2px; }
+.scene-link[aria-current="page"] { background: #252f28; border-color: #465348; }
+.scene-glyph { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 1px solid #465348; border-radius: 8px; color: var(--scene-accent); }
+.scene-glyph svg { width: 25px; height: 25px; }
+.scene-preview { width: 82px; height: 52px; position: relative; overflow: hidden; }
+.scene-preview img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.scene-text { display: grid; gap: 3px; }
+.scene-text strong { font-size: 15px; font-weight: 560; }
+.scene-text small { font-size: 13px; color: #b1bcb4; }
+.scene-check { margin-left: auto; color: var(--scene-accent); }
+@media(max-width:660px) {
+  .header-actions > .state { display: none; }
+  #sceneButton { padding: 0 12px; }
+  .scene-picker { padding: 14px; }
+}
 </style></head><body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol><symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m7 4 13 8-13 8z"/></symbol>
@@ -54,13 +81,40 @@
 <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol><symbol id="mouse" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v5"/></symbol>
 <symbol id="windsock" viewBox="0 0 24 24"><path d="M2 8h13a3 3 0 1 0-3-3m-8 7h15a3 3 0 1 0-2-5M2 16h10a3 3 0 1 1-3 3"/></symbol><symbol id="pan" viewBox="0 0 24 24"><path d="M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5"/></symbol>
 </defs></svg>
-<header><div class="brand"><span class="mark"><svg viewBox="0 0 42 42" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 14c5-6 25-8 33-3 6 5-12 10-24 10-11 0-13-4-6-7 6-3 17-4 22-2M7 23c8 2 20-1 25-5M11 28c7 1 16-2 19-5M16 32c6 0 11-3 12-5M19 36c4 0 8-2 9-4"/></svg></span>Stormfield<small>ATMOSPHERIC SIMULATOR</small></div><div class="state"><i class="dot"></i> SYSTEM ONLINE</div></header>
+<header><div class="brand"><span class="mark"><svg viewBox="0 0 42 42" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 14c5-6 25-8 33-3 6 5-12 10-24 10-11 0-13-4-6-7 6-3 17-4 22-2M7 23c8 2 20-1 25-5M11 28c7 1 16-2 19-5M16 32c6 0 11-3 12-5M19 36c4 0 8-2 9-4"/></svg></span>Stormfield<small>ATMOSPHERIC SIMULATOR</small></div><div class="header-actions"><div class="state"><i class="dot"></i> SYSTEM ONLINE</div><button type="button" id="sceneButton" aria-haspopup="dialog" aria-controls="scenePicker" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 16 5-5 4 3.5 3-2.5 4.5 3.7"/><circle cx="16.5" cy="8.4" r="1.4"/></svg>Scenes</button></div></header>
 <main><section class="frame" id="frame" aria-label="Interactive tornado simulation"><div class="view"><canvas id="scene" aria-label="360 degree view of the Kansas plains. Drag or use arrow keys to look around, scroll or pinch to zoom." tabindex="0"></canvas><div class="hud"><div class="topline"><div><div class="place">CENTRAL KANSAS</div><h1>Prairie supercell</h1><div class="coords">38.36° N &nbsp; 98.76° W</div></div><div class="badge"><i class="dot"></i><span id="live">LIVE RENDER</span></div></div><div class="bottomline"><div class="cam"><i data-icon="target"></i><span id="camMode">AUTO TRACK</span></div><div class="bearing"><span class="ticks"></span><span id="bearing">N 000°</span></div></div></div><button id="hideTouch" aria-label="Hide controls"><i data-icon="eye"></i>Hide controls</button><button class="restore" id="restore" aria-label="Show controls" title="Show controls"><i data-icon="eye"></i><span class="restoreLabel">Show controls</span></button></div>
-<div class="controls"><button id="play" title="Pause (Space)" aria-label="Pause simulation"><i data-icon="pause"></i></button><output class="clock" id="clock">00:00</output><button id="restart" title="Restart simulation" aria-label="Restart simulation"><i data-icon="reset"></i></button><span class="sep windsep"></span><div class="wind"><i data-icon="windsock"></i><span id="wind">SW 24 mph</span></div><div class="rightTools"><div class="zoom"><button id="out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button><output id="zoom">1.0×</output><button id="in" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button></div><button id="hide" aria-label="Hide controls" title="Hide controls (H)"><i data-icon="eye"></i></button><button id="fullBtn" aria-label="Toggle fullscreen" title="Fullscreen"><i data-icon="full"></i></button></div></div></section></main>
+<div class="controls"><button id="play" title="Pause (Space)" aria-label="Pause simulation"><i data-icon="pause"></i></button><output class="clock" id="clock">00:00</output><button id="restart" title="Restart simulation" aria-label="Restart simulation"><i data-icon="reset"></i></button><span class="sep windsep"></span><div class="wind"><i data-icon="windsock"></i><span id="wind">SW 23 mph</span></div><div class="rightTools"><div class="zoom"><button id="out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button><output id="zoom">1.0×</output><button id="in" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button></div><button id="hide" aria-label="Hide controls" title="Hide controls (H)"><i data-icon="eye"></i></button><button id="fullBtn" aria-label="Toggle fullscreen" title="Fullscreen"><i data-icon="full"></i></button></div></div></section></main>
 <footer><div class="help"><span><i data-icon="pan"></i>Drag to look</span><span class="desktop"><i data-icon="mouse"></i>Scroll to zoom</span><span class="touch">Pinch to zoom</span><span class="hintkey"><kbd>H</kbd> Hide controls</span></div><span class="engine">PROCEDURAL ENVIRONMENT &nbsp;/&nbsp; WEBGL 2</span></footer>
+<dialog id="scenePicker" class="scene-picker" aria-labelledby="scenePickerTitle"><div class="scene-picker-head"><h2 id="scenePickerTitle">Scenes</h2><button id="closeScenes" type="button" aria-label="Close scene picker"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><nav class="scene-list" aria-label="Storm scenes"><a class="scene-link" href="/" style="--scene-accent:#b8e2c2" aria-current="page"><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6c4-2 12-2 18 0M5 9c4 1 9 1 13-.5M8 12.2c2.8.6 5.6.2 8-1M10 15c1.8.2 3.2-.3 4.5-1M11 18l2-1m-2.5 4 1.5-1"/></svg><img data-preview="/previews/kansas.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>Prairie supercell</strong><small>Central Kansas</small></span><svg class="icon scene-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></a><a class="scene-link" href="/colorado/" style="--scene-accent:#e6b98e"><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5c4.5-1.4 11-.8 15.4 1.5-4.4.8-6.2 2.2-6.2 4.4 0 1.9 3.3 2.4 3.2 4.3-.1 1.6-2 2.9-2.5 5M5.7 8c2.1-.4 3.3-.4 5.2 0"/></svg><img data-preview="/previews/colorado.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>Sunset rope tornado</strong><small>Colorado High Plains</small></span></a><a class="scene-link" href="/florida/" style="--scene-accent:#98d8d6"><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3.4 5.7C6.9 4 15.5 4 20.6 6c-5.6 1.9-7.4 3.6-7.7 6.8l-.6 4.4M3 19.2c1.8 1.4 4.2 1.4 6 0 1.8 1.4 4.2 1.4 6 0 1.8 1.4 4.2 1.4 6 0"/></svg><img data-preview="/previews/florida.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>Coastal waterspout</strong><small>Florida Keys</small></span></a><a class="scene-link" href="/oklahoma/" style="--scene-accent:#b5c1ee"><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6c5-1.2 12-1.1 18 0M4.7 8.8l4.1 8.7h4.1l5.7-9.1M17.9 12.8l-2 3.9h2.2l-2 4.2"/></svg><img data-preview="/previews/oklahoma.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>Blue-hour wedge</strong><small>Oklahoma wheat country</small></span></a></nav></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const scenePicker = $('scenePicker');
+const sceneButton = $('sceneButton');
+sceneButton.addEventListener('click', () => {
+for (const image of scenePicker.querySelectorAll('img[data-preview]')) {
+image.src = image.dataset.preview;
+image.removeAttribute('data-preview');
+}
+scenePicker.showModal();
+sceneButton.setAttribute('aria-expanded','true');
+scenePicker.querySelector('[aria-current="page"]').focus({preventScroll:true});
+});
+$('closeScenes').addEventListener('click', () => scenePicker.close());
+scenePicker.addEventListener('click', event => {
+if (event.target !== scenePicker) return;
+const rect = scenePicker.getBoundingClientRect();
+if (event.clientX < rect.left || event.clientX > rect.right ||
+event.clientY < rect.top || event.clientY > rect.bottom) scenePicker.close();
+});
+scenePicker.addEventListener('keydown', event => event.stopPropagation());
+scenePicker.addEventListener('close', () => {
+sceneButton.setAttribute('aria-expanded','false');
+sceneButton.focus({preventScroll:true});
+});
+window.addEventListener('pageshow', e => {
+if (e.persisted && scenePicker.open) scenePicker.close();
+});
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML='<svg class="icon" aria-hidden="true"><use href="#'+el.dataset.icon+'"/></svg>');
 function makeCamera(canvas) {
 const tau = Math.PI * 2;
@@ -206,9 +260,9 @@ vec2 pos = clump.xy + lateral * ((corner.x - 0.5) * clump.z);
 float front = sin(dot(pos,vec2(0.31,0.125)) - time * 1.47);
 float gust = smoothstep(-0.70,0.88, front + 0.43 * sin(dot(pos,vec2(0.151,-0.21)) - time*0.83));
 float flutter = sin(time * 3.1 - dot(pos,vec2(1.17,-0.34)) + variation.y * 13.0);
-float bend = (0.075 + 0.26 * gust + 0.035 * flutter) * clump.w;
+float bend = (0.065 + 0.31 * gust + 0.035 * flutter) * clump.w;
 pos += vec2(bend, 0.28*bend + 0.023*flutter) * (h*h);
-vec3 p = vec3(pos.x, h*clump.w*(1.0-0.10*gust*h) - 0.028, pos.y) - ro;
+vec3 p = vec3(pos.x, h*clump.w*(1.0-0.14*gust*h) - 0.028, pos.y) - ro;
 eyeDelta = p;
 float z = dot(p,cameraForward);
 gl_Position = vec4(dot(p,cameraRight)*projection.x, dot(p,cameraUp)*projection.y, z-0.15, z);
@@ -216,7 +270,7 @@ float tileId = variation.x;
 float tx = variation.y > 0.5 ? 1.0 - corner.x : corner.x;
 uv = (vec2(mod(tileId,4.0),floor(tileId/4.0)) + vec2(tx,1.0-h)*0.998 + 0.001) / 4.0;
 float fieldTone = 0.96 + 0.055*sin(dot(pos,vec2(0.23,0.13))) + 0.033*sin(dot(pos,vec2(-0.17,0.06)));
-lighting = fieldTone * (0.76 + 0.20 * variation.y + 0.105 * gust) * (0.78 + h * 0.22);
+lighting = fieldTone * (0.76 + 0.20 * variation.y + 0.13 * gust) * (0.78 + h * 0.22);
 fade = 1.0-smoothstep(48.0,88.0,distanceXZ);
 }`);
 const fs = shader(gl.FRAGMENT_SHADER, `#version 300 es
@@ -558,7 +612,7 @@ return {program,fragment,names};
 }
 function finishPass(pass){
 if(!gl.getProgramParameter(pass.program,gl.LINK_STATUS)){
-throw Error(gl.getProgramInfoLog(pass.program)||gl.getShaderInfoLog(pass.fragment));
+throw Error(gl.getShaderInfoLog(pass.fragment)||gl.getProgramInfoLog(pass.program));
 }
 gl.deleteShader(pass.fragment);
 pass.uniforms=Object.fromEntries(pass.names.split(' ').map(k=>[k,gl.getUniformLocation(pass.program,k)]));
@@ -849,6 +903,18 @@ c *= 1.0+distant*(parcel-0.57)*0.35;
 }
 vec3 haze = mix(vec3(0.285,0.301,0.267),vec3(0.518,0.493,0.36),sunward);
 float extinction = 1.0-exp(-dist*(0.0017+0.0004*(1.0-sunward)));
+if (dist<125. && crossRoad<12.) {
+vec2 nearAir=ro.xz+rd.xz*((.32-ro.y)/rd.y);
+float push=sin(dot(nearAir,vec2(.31,.125))-1.47*t)
++.43*sin(dot(nearAir,vec2(.151,-.21))-.83*t);
+float dust=n3(vec3(nearAir*vec2(.23,.75)-vec2(t*.93,t*.20),.22*t));
+float lane=roadX(nearAir.y);
+float source=1.-smoothstep(1.5,6.5,abs(nearAir.x-lane-1.8));
+float stream=smoothstep(.33,.76,dust)*smoothstep(.42,1.23,push);
+float fineDust=n3(vec3(nearAir*vec2(.81,2.6)-vec2(2.7*t,t*.20),dust));
+float veil=source*stream*(.045+.19*fineDust)*(1.-smoothstep(48.,125.,dist));
+c=mix(c,vec3(.57,.51,.374),veil);
+}
 return mix(c,haze,extinction*0.86);
 }
 float farmRect(vec2 p,vec2 hw,vec2 pixel) {
@@ -1007,9 +1073,26 @@ return vec2(-42.*lean + 32.*sin(6.1*h+.2*sin(t*.13))*lean
 }
 float vortexRadius(float h) {
 h=clamp(h,0.,1.16);
-return 6. + 17.*sqrt(h) + 11.*h + 64.*pow(h,3.7) + 16.*pow(h,8.);
+float root=sqrt(h), h2=h*h, h4=h2*h2;
+return 6.+17.*root+11.*h+64.*h2*h*root*sqrt(root)+16.*h4*h4;
 }
-vec4 tornado(vec3 ro, vec3 rd, float t) {
+float debrisSpecks(vec3 point, vec2 footPos, float t, float size, float footprint) {
+vec2 rel=(point.xz-footPos)/size;
+float y=point.y/size;
+float phase=atan(rel.y,rel.x)*.15915494-.04*t+.00073*y;
+vec2 sheet=vec2(phase*19.,(y-6.*t)/10.);
+vec2 id=floor(sheet);
+id.x=mod(id.x,19.);
+vec3 seed=fract(sin(dot(id,vec2(29.47,107.383))+vec3(.19,1.71,4.77))*2153.73);
+vec2 delta=(fract(sheet)-(.15+.70*seed.xy))*vec2(6.283*length(rel)/19.,10.)*size;
+float radial=max(.17,seed.z*.51);
+float area=radial*radial+.30*footprint*footprint;
+delta.x-=delta.y*(seed.y-.5)*1.2;
+delta.y*=1.28;
+float heightFade=smoothstep(3.,19.,y)*(1.-smoothstep(48.+18.*seed.y,85.,y));
+return .78*heightFade*exp(-dot(delta,delta)/area)*radial*radial/area;
+}
+vec4 tornadoBody(vec3 ro, vec3 rd, float t) {
 float rayFootprint=max(length(dFdx(rd)),length(dFdy(rd)));
 vec2 origin=track(t);
 vec2 ray=rd.xz;
@@ -1023,28 +1106,58 @@ vec2 bend=vortexBend(planeY/300.,t);
 vec2 rel=ro.xz-origin-bend;
 float closest=-dot(ray,rel)/rr;
 float offset2=dot(rel+closest*ray,rel+closest*ray);
-float maxH=(planeY+abs(rd.y)*210.)/300.;
-float bound=min(229.,vortexRadius(maxH)*1.26+13.);
-if(planeY<114.) bound=max(bound,124.);
+float foot=115.*(1.-smoothstep(0.,9.,t));
+float impact=.16+.84*smoothstep(3.,11.5,t);
+float dustSize=.42+.58*impact;
+vec2 footPos=origin+vortexBend(0.,t);
+float burstTime=max(t-4.,0.)*.105+.085*sin(.24*t);
+float burst=fract(burstTime), burstID=floor(burstTime);
+float burstSeed=fract(sin(7.39+burstID*91.7)*1371.57);
+float burstEnvelope=smoothstep(.04,.29,burst)*(1.-smoothstep(.67,1.,burst));
+float bearing=(burstSeed>.47?2.74:.19)+(burstSeed-.5)*.78+.79*burst;
+float travel=burst*(2.-burst);
+vec2 outbreak=vec2(cos(bearing),sin(bearing))*(5.+(50.+23.*burstSeed)*travel);
+vec3 burstScale=1./vec3(7.+22.*burst,8.+14.*burst,6.+13.*burst);
+float slope=abs(rd.y)*inversesqrt(rr);
+float hMax=(planeY+210.*slope-foot)/(300.-foot);
+float farRad=min(228.,vortexRadius(hMax)*1.43+10.);
+hMax=(planeY+farRad*slope-foot)/(300.-foot);
+float bound=min(228.,vortexRadius(hMax)*1.43+8.);
+float nearV=1.e6,farV=-1.;
 float chord2=bound*bound-offset2;
-if(chord2<=0.) return vec4(0.);
+if(chord2>0. && planeY+slope*bound>foot-7.) {
 float halfSpan=sqrt(chord2/rr);
-float nearV=max(0.,closest-halfSpan);
-float farV=closest+halfSpan;
+nearV=closest-halfSpan;
+farV=closest+halfSpan;
+}
+if(planeY<103.*dustSize) {
+vec2 invShape=1./(vec2(112.,63.)*dustSize);
+vec2 dr=ray*invShape, delta=(ro.xz-footPos-vec2(17.,1.)*dustSize)*invShape;
+float dd=dot(dr,dr), mid=-dot(dr,delta)/dd;
+vec2 midOff=delta+mid*dr;
+float d=1.-dot(midOff,midOff);
+if(d>0.) {
+float width=sqrt(d/dd);
+nearV=min(nearV,mid-width);
+farV=max(farV,mid+width);
+}
+}
+nearV=max(0.,nearV);
 if(abs(rd.y)>.00001) {
 float y0=(-.3-ro.y)/rd.y, y1=(343.-ro.y)/rd.y;
 nearV=max(nearV,min(y0,y1));
 farV=min(farV,max(y0,y1));
 }
 if(farV<=nearV) return vec4(0.);
-float foot=115.*(1.-smoothstep(0.,9.,t));
-float impact=.16+.84*smoothstep(3.,11.5,t);
-float dustSize=.42+.58*impact;
-float stepSize=(farV-nearV)/36.;
-float jitter=fract(sin(dot(floor((ro+rd*closest).xy*1.15),vec2(12.31,73.18)))*3565.71);
-float s=nearV+stepSize*(.18+.64*jitter);
+float detail=1.-smoothstep(.135,.31,lens);
+int steps=int(clamp(ceil((farV-nearV)/(lens<.22?3.8:5.3)),9.,lens<.22?32.:25.));
+float stepSize=(farV-nearV)/float(steps);
+float jitter=fract(dot(floor(gl_FragCoord.xy),vec2(.75488,.56984)));
+float s=nearV+stepSize*(.47+.06*jitter);
 vec4 sum=vec4(0.);
-for(int i=0;i<36;i++) {
+vec2 condMoment=vec2(0.);
+float totalDepth=0.;
+for(int i=0;i<steps;i++) {
 vec3 p=ro+s*rd;
 float h=p.y/300.;
 vec2 v=p.xz-origin-vortexBend(h,t);
@@ -1054,7 +1167,7 @@ float rad=vortexRadius((p.y-foot)/(300.-foot));
 rad*=mix(1.,smoothstep(-6.,21.,p.y-foot),clamp(foot*.045,0.,1.));
 float core=0., dust=0.;
 vec3 fogColor=vec3(0.),dustColor=vec3(0.);
-if(r<rad*1.34+3. && p.y>foot-6.) {
+if(r<rad*1.43+3. && p.y>foot-6.) {
 float twist=.27*t + h*2.1 + .35*sin(h*5.8-t*.22);
 vec2 rot=vec2(cos(twist),sin(twist));
 vec2 vrot=vec2(dot(v,rot),dot(v,vec2(-rot.y,rot.x)));
@@ -1066,74 +1179,196 @@ float cork=p.y*.027+.69*billow+.19*ripple;
 vec2 ribDir=vec2(cos(cork)*vrot.x-sin(cork)*vrot.y,
 sin(cork)*vrot.x+cos(cork)*vrot.y)/max(.1,r);
 float ribbon=n3(vec3(ribDir*3.1,p.y*.012-t*.078));
-float turbid=.32*(billow-.5)+.22*(ripple-.5)+.10*(wisps-.5)+.22*(ribbon-.5);
-float shape=rad*(.96+turbid);
-float edge=clamp(.47+(shape-r)/max(3.5,rad*.29),0.,1.);
-core=edge*edge*(.48+.49*ripple+.38*ribbon);
-core*=smoothstep(foot-6.,foot+max(8.,foot*.37),p.y)*(1.-smoothstep(280.,343.,p.y));
-float facing=dot(normal,normalize(vec2(-.95,-.32)));
+float relief=.54*ribbon+.46*wisps;
+if(detail>.015) relief=mix(relief,n3(vec3(ribDir*7.+vec2(.9*ribbon,1.1*ripple),
+p.y*.025-t*.16)),detail*.75);
+float braid=1.-smoothstep(.035,.26,abs(relief-.49));
+float rag=.33*(billow-.5)+.22*(ripple-.5)+.11*(wisps-.5)+.23*(ribbon-.5);
+float shape=rad*(.96+rag+.105*(braid-.4));
+float gap=(r-shape)/max(2.7,rad*.20);
+float bulk=clamp(.58-gap,0.,1.);
+float sheath=max(0.,1.-abs(gap-.75)*1.6)*
+smoothstep(.35,.69,.55*ribbon+.45*braid)*(.095+.13*braid);
+core=(bulk*bulk*(.49+.47*ripple+.35*ribbon)+sheath)*
+smoothstep(foot-6.,foot+max(8.,foot*.37),p.y)*(1.-smoothstep(280.,343.,p.y));
+float facing=dot(normal,vec2(-.948,-.319));
 float lit=smoothstep(-.76,.98,facing+.40*(billow-.5)+.25*(ripple-.5));
-float striation=.122*(billow-.5)+.079*(ripple-.5)+.047*(wisps-.5)+.12*(ribbon-.5);
-fogColor=mix(vec3(.095,.119,.121),vec3(.335,.347,.303),lit);
-fogColor+=vec3(striation);
+float striation=.125*(billow-.5)+.083*(ripple-.5)+.058*(wisps-.5)+.133*(ribbon-.5);
+float outer=smoothstep(.46,1.,r/max(rad,.1));
+striation+=outer*(.049*(braid-.39)+.15*sheath);
+fogColor=mix(vec3(.093,.117,.119),vec3(.337,.349,.304),lit)+striation;
 fogColor=mix(fogColor,vec3(.21,.235,.225)+striation*.56,smoothstep(239.,326.,p.y)*.87);
 }
 if(p.y<93.*dustSize && r<124.*dustSize) {
 float y=max(p.y,0.)/(1.73*dustSize);
 float spin=.28*t-y*.029;
-vec2 dv=(p.xz-origin-vortexBend(0.,t))/dustSize-vec2(.57*y,.06*y);
+vec2 dv=(p.xz-footPos)/dustSize-vec2(.57*y,.06*y);
 vec2 dustRot=vec2(cos(spin)*dv.x-sin(spin)*dv.y,sin(spin)*dv.x+cos(spin)*dv.y);
 vec3 q=vec3(dustRot.x*.054,y*.10-t*.35,dustRot.y*.054);
 float broad=n3(q*.68);
-float broken=n3(q*1.7+2.6*broad);
+vec2 roll=vec2(q.x+.47*sin(q.z*1.75),q.y);
+float curl=1.9*broad+.55*sin(1.5*roll.x-t*.21);
+vec2 eddy=vec2(roll.x+.66*sin(curl+roll.y),roll.y+.78*cos(curl+roll.x));
+vec3 cell=vec3(eddy,q.z+.57*broad);
+float broken=n3(cell*1.75+1.4*broad);
+float crumbs=broken;
+if(detail>.015) crumbs=n3(cell*4.15+2.26*broken);
 float dScale=.79+.42*broad;
 float crown=length(vec3(dv.x*.019,dv.y*.024,(y-9.)*.048))/dScale;
 float lobe1=length(vec3((dustRot.x+19.)*.043,(dustRot.y-9.)*.042,(y-20.)*.055));
-float lobe2=length(vec3((dustRot.x-29.)*.047,(dustRot.y+8.)*.050,(y-12.)*.070));
+vec2 localBurst=(p.xz-footPos)/dustSize-outbreak;
+float lobe2=length(vec3(localBurst,y-3.-23.*travel)*burstScale);
+float along=clamp(dot(localBurst+outbreak,outbreak)/max(dot(outbreak,outbreak),1.),0.,1.);
+vec2 behind=localBurst+outbreak*(1.-along);
+float skirt=length(vec3(behind/(12.+8.*along),(y-3.-16.*travel*along)/(8.+5.*along)));
+lobe2=min(lobe2,skirt+.21)+1.45*(1.-burstEnvelope);
 crown=min(crown,min(lobe1,lobe2)/dScale);
-vec2 tail=(p.xz-origin-vortexBend(0.,t))/dustSize-vec2(31.,4.);
+vec2 tail=(p.xz-footPos)/dustSize-vec2(31.,4.);
 float fan=length(vec3(tail.x*.012,tail.y*.034,(y-1.)*.087))/dScale;
-float erosion=.56*broad+.44*broken;
+float erosion=.43*broad+.34*broken+.23*crumbs;
+float scallop=.18*(1.-abs(2.*crumbs-1.))+.13*(broken-.5);
+crown-=scallop-.075;
 float c=smoothstep(0.,.62,1.1-crown+(erosion-.5)*.90);
 float f=smoothstep(0.,.65,1.-fan+(erosion-.5)*.8);
 dust=(c*.087+f*.024)*impact*(.40+.96*erosion);
-float light=clamp(.44-.40*dv.x/48.+.94*(broad-.5)+.54*(broken-.5)+.26*y/28.,0.,1.);
-dustColor=mix(vec3(.145,.132,.106),vec3(.415,.365,.254),light);
+float light=clamp(.38-.40*dv.x/48.+1.06*(broad-.5)+.81*(broken-.5)+
+.57*(crumbs-.5)+.29*y/28.+.09*smoothstep(.68,1.02,crown),0.,1.);
+dustColor=mix(vec3(.126,.116,.095),vec3(.449,.390,.279),light);
+dustColor+=vec3(.034,.024,.012)*burstEnvelope*(1.-smoothstep(.68,1.24,lobe2));
 }
 float cond=core*.111;
 float extinction=cond+dust;
 if(extinction>.00001) {
 vec3 color=(cond*fogColor+dust*dustColor)/extinction;
 float a=(1.-exp(-stepSize*extinction))*(1.-sum.a);
+condMoment+=vec2(s,1.)*(a*cond/extinction);
+totalDepth+=a*s;
 sum+=vec4(color,1.)*a;
 if(sum.a>.987) break;
 }
 s+=stepSize;
 }
-if(planeY<97. && t>4. && offset2<9700.) {
-vec2 footPos=origin+vortexBend(0.,t);
-float pixelWorld=max(.12,closest*rayFootprint);
-for(int j=0;j<44;j++) {
-float id=float(j)+.5;
-vec3 seeds=fract(sin(vec3(46.17,71.21,81.39)*id)*1729.81);
-float life=fract(t*(.071+.063*seeds.y)+seeds.x);
-float a=seeds.z*6.283+life*(3.6+seeds.y*2.8);
-float ring=(13.+55.*life)*(.52+.76*seeds.z)*dustSize;
-vec3 chip=vec3(footPos.x+cos(a)*ring+life*life*27.,
-2.+(45.+36.*seeds.z)*sin(life*2.43)*dustSize,
-footPos.y+sin(a)*ring);
-vec3 off=chip-ro;
-off-=rd*dot(off,rd);
-float radius=.14+.37*seeds.y;
-float area=radius*radius+.31*pixelWorld*pixelWorld;
-float coverage=exp(-dot(off,off)/area)*radius*radius/area;
-coverage*=smoothstep(0.,.18,life)*(1.-smoothstep(.78,1.,life))*impact;
-coverage*=chip.z<footPos.y?1.:(1.-sum.a);
-float chipAlpha=.83*coverage;
-sum=vec4(vec3(.152,.131,.092)*chipAlpha,chipAlpha)+sum*(1.-chipAlpha);
+if(detail>.015 && condMoment.y>.018) {
+vec3 p=ro+rd*(condMoment.x/max(.0001,condMoment.y));
+float h=p.y/300.;
+vec2 v=p.xz-origin-vortexBend(h,t);
+float spin=p.y*.022-.27*t-h*2.1-.32*sin(5.8*h-.22*t);
+vec2 rdir=vec2(cos(spin)*v.x-sin(spin)*v.y,sin(spin)*v.x+cos(spin)*v.y)/max(.1,length(v));
+float rise=p.y-6.7*t;
+float w=n3(vec3(rdir*3.7,rise*.032));
+float b=n3(vec3(rdir*8.3+vec2(1.7*w,-.72*w),rise*.036));
+float thin=n3(vec3(rdir*19.+vec2(1.3*b+w,2.0*w-b),rise*.055));
+float thread=1.-smoothstep(.013,.31,abs(thin-.47));
+float streaming=(.077*(b-.52)+.047*(thread-.45))*(.37+.72*w);
+float strength=detail*condMoment.y*smoothstep(.01,.22,sum.a)*
+(1.-smoothstep(263.,320.,p.y));
+sum.rgb+=vec3(1.,1.,.94)*streaming*strength;
+}
+float dustAlpha=sum.a-condMoment.y;
+if(detail>.015 && dustAlpha>.035) {
+vec3 p=ro+rd*((totalDepth-condMoment.x)/dustAlpha);
+vec2 rel=(p.xz-footPos)/dustSize;
+float spin=.28*t-p.y*.017/dustSize;
+vec2 curl=vec2(rel.x*cos(spin)-rel.y*sin(spin),rel.x*sin(spin)+rel.y*cos(spin));
+vec3 q=vec3(curl.x,p.y/dustSize-3.1*t,curl.y)*.11;
+float w=n3(q*.50);
+vec3 rolled=q*(1.1+.28*w)+vec3(1.65*w,.69*sin(2.1*w+q.x),1.12*w);
+float mound=n3(rolled), lit=n3(rolled+vec3(-.42,.52,-.13));
+float grit=n3(rolled*2.6+vec3(1.3*mound,-1.6*mound,mound));
+float illumination=(mound-lit)*.090+(grit-.50)*.055;
+sum.rgb+=vec3(1.,.92,.74)*illumination*detail*dustAlpha;
+}
+if(planeY<94.*dustSize && t>3.) {
+float column=clamp(planeY/dustSize,0.,90.);
+float shell=dustSize*(32.+.50*column);
+vec2 sep=ro.xz-footPos-vec2(.34*column,0.)*dustSize;
+float mid=-dot(sep,ray)/rr;
+vec2 lateral=sep+mid*ray;
+float chord=shell*shell-dot(lateral,lateral);
+if(chord>0.) {
+float halfSpan=sqrt(chord/rr);
+vec2 center=footPos+vec2(.34*column,0.)*dustSize;
+float footprint=max(.12,closest*rayFootprint);
+float fleck=debrisSpecks(ro+rd*(mid-halfSpan),center,t,dustSize,footprint);
+if(sum.a<.85) fleck+=(1.-sum.a)*debrisSpecks(ro+rd*(mid+halfSpan),center,t,dustSize,footprint);
+fleck=clamp(fleck*impact,0.,.86);
+sum=vec4(vec3(.15,.13,.09)*fleck,fleck)+sum*(1.-fleck);
 }
 }
 return sum;
+}
+vec4 shedVapor(vec3 ro, vec3 rd, float t, vec2 origin, float lifeClock, float side) {
+float life=fract(lifeClock);
+if(life<.04 || life>.95) return vec4(0.);
+float seed=fract(sin(floor(lifeClock)*72.67+side*83.32)*3271.85);
+float rise=smoothstep(.035,1.,life);
+float low=side<0.?68.:123.;
+float cy=low+seed*44.+rise*(57.+25.*seed);
+float hy=19.+13.*seed+13.*rise;
+float apex=115.*(1.-smoothstep(0.,9.,t));
+if(cy+hy<apex+3.) return vec4(0.);
+float angle=(side<0.?3.08:-.31)+(seed-.5)*.69+(.61-.16*seed)*rise;
+vec2 outDir=vec2(cos(angle),sin(angle)), tangent=vec2(-outDir.y,outDir.x);
+float rad=vortexRadius((cy-apex)/(300.-apex));
+float peel=smoothstep(.10,.84,life);
+float liftOff=.83+.54*peel;
+float drift=(16.+9.*seed)*peel;
+vec2 line=origin+vortexBend(cy/300.,t)+outDir*(rad*liftOff+drift);
+vec3 ctr=vec3(line.x,cy,line.y);
+float centerDist=dot(ctr-ro,rd);
+if(centerDist<0.) return vec4(0.);
+vec3 mid=ro+rd*centerDist;
+if(abs(mid.y-cy)>hy*1.23+6. || length(mid.xz-line)>hy*.72+20.) return vec4(0.);
+float fade=smoothstep(.04,.23,life)*(1.-smoothstep(.50,.95,life));
+float w=(5.7+2.9*seed)*(1.-.40*rise);
+float maxDepth=14.+5.*seed+4.*rise;
+vec4 vapor=vec4(0.);
+for(int j=0;j<5;j++) {
+vec3 pos=mid+rd*(float(j)-2.)*(maxDepth*.47);
+float y=(pos.y-cy)/hy;
+if(abs(y)>1.20) continue;
+vec2 rel=pos.xz-line;
+float across=dot(rel,outDir), deep=dot(rel,tangent);
+float roll=1.48*y+1.23*seed+.46*rise;
+float spine=hy*(.25*y+.24*sin(roll)+.19*y*y*peel);
+vec3 uv=vec3((across-spine)*.115,deep*.102,(pos.y-cy)*.068+life*.30);
+vec3 advection=vec3(.33*y*peel,1.37*life+.47*y*rise,-1.6*life);
+float lump=n3(uv*.76+advection+vec3(11.*seed,4.3,side*3.7));
+float scud=n3(uv*2.4+advection*2.1+vec3(1.5*lump,-.6*lump,1.1*lump));
+float thread=n3(uv*vec3(4.,3.,1.3)+advection*2.9+2.1*scud);
+float offset=(lump-.5)*(8.+5.*peel)+(scud-.5)*(3.+2.*peel);
+float crossWidth=(across-spine-offset)/w;
+float shell=abs(crossWidth)*.58+pow(abs(y),1.45)+.60*deep*deep/(maxDepth*maxDepth);
+float erosion=.63*(lump-.5)+.57*(scud-.5)+.28*(thread-.5);
+float d=smoothstep(-.10,.60,1.-shell+erosion)*
+smoothstep(.30,.67,.58*lump+.42*scud+.10*(1.-abs(y)));
+float holes=smoothstep(.43*rise,.56+.13*rise,.45*lump+.32*scud+.23*thread);
+d*=fade*holes*(.45+.55*thread)*smoothstep(apex,apex+15.,pos.y);
+float edge=smoothstep(.26,1.0,shell);
+vec3 shadow=vec3(.167,.202,.201), sunlit=vec3(.434,.455,.394);
+float light=clamp(.39+side*crossWidth*.19+.40*scud+.25*edge,0.,1.);
+vec3 color=mix(shadow,sunlit,light);
+float alpha=(1.-vapor.a)*(1.-exp(-d*maxDepth*.046));
+vapor+=vec4(color,1.)*alpha;
+}
+return vapor;
+}
+vec4 tornado(vec3 ro, vec3 rd, float t) {
+if(rd.y<-.006) return vec4(0.);
+vec3 center=vec3(track(t).x,161.,track(t).y)-ro;
+float mid=dot(center,rd);
+vec3 off=center-mid*rd;
+if(mid<0. || dot(off,off)>301.*301.)return vec4(0.);
+vec4 body=tornadoBody(ro,rd,t);
+vec2 origin=track(t);
+float distanceToStorm=dot(origin-ro.xz,rd.xz);
+if(distanceToStorm<=0.) return body;
+vec3 p=ro+rd*(distanceToStorm/max(.0001,dot(rd.xz,rd.xz)));
+if(p.y<40. || p.y>284. || abs(p.x-origin.x)>210.) return body;
+vec4 sheet=shedVapor(ro,rd,t,origin,t*.076+.105*sin(t*.134)+.27,-1.);
+vec4 second=shedVapor(ro,rd,t,origin,t*.057+.13*sin(t*.178+2.7)+.70,1.);
+sheet+=second*(1.-sheet.a);
+return sheet+body*(1.-sheet.a);
 }
 void main(){
 vec3 rd=normalize(fw+(rt*screen.x*aspect+up*screen.y)*lens);
@@ -1201,6 +1436,7 @@ worldWidth=width;worldHeight=height;
 let renderId=0, density=1, sampleCount=0, meanMs=22, lastView=null, stillSince=0;
 let lastPaused=false,lastDetailed=false,lastTime=-1;
 const render=now=>{
+if(scenePicker.open){previous=null;return}
 const dt=previous===null?0:Math.max(0,(now-previous)*.001);
 previous=now;if(!paused)time+=dt;
 const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -1255,9 +1491,11 @@ if(!document.hidden)renderId=requestAnimationFrame(render);
 };
 const visible=()=>{cancelAnimationFrame(renderId);previous=null;if(!document.hidden)renderId=requestAnimationFrame(render)};
 document.addEventListener('visibilitychange',visible);
+scenePicker.addEventListener('close',visible);
 canvas.addEventListener('webglcontextlost',e=>{
 e.preventDefault();cancelAnimationFrame(renderId);previous=null;
 document.removeEventListener('visibilitychange',visible);
+scenePicker.removeEventListener('close',visible);
 write('live','RESTORING');
 },{once:true});
 renderId=requestAnimationFrame(render);
