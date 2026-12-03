@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101414"><title>Stormfield — Prairie supercell</title>
+<style>
+:root{color-scheme:dark;--mint:#b8e2c2;--ink:#e9ece8;--dim:#94a19b;--line:#333c37;--mono:"IBM Plex Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace}*{box-sizing:border-box}body{margin:0;background:#101413;color:var(--ink);font:14px "Inter","Segoe UI",Arial,sans-serif}header,main,footer{width:calc(100% - clamp(32px,6vw,112px));max-width:1920px;margin:auto}header{height:78px;display:flex;align-items:center;justify-content:space-between}.brand,.row,.help,.state,.place,.badge,.readouts,.controls,.rightTools,.mark,.wind,.look{display:flex;align-items:center}.brand{gap:12px;font-size:25px;font-weight:640;letter-spacing:-1.15px}.mark{width:38px;height:38px;justify-content:center;color:var(--mint)}.brand small{font:10px var(--mono);letter-spacing:1.8px;color:var(--dim);border-left:1px solid var(--line);padding-left:18px;margin-left:5px}.state,.badge,.place,.tiny,footer,.cam,.bearing{font:10px var(--mono);letter-spacing:1.25px;text-transform:uppercase}.state,.badge{gap:9px}.dot{display:inline-block;width:6px;height:6px;background:var(--mint);border-radius:50%;box-shadow:0 0 7px #a7e6b446}.state{color:#b1bdb4}.frame{border:1px solid #384039;border-radius:12px;overflow:hidden;background:#181e1b}.view{height:clamp(405px,calc(100svh - 202px),1100px);position:relative;background:#454e48;overflow:hidden;isolation:isolate}.view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}.view canvas.dragging{cursor:grabbing}.view canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-4px}.hud{pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,#06100e70,transparent 32%,transparent 76%,#080e0d6b);color:#f2f4ea}.topline,.bottomline{position:absolute;left:clamp(20px,2.6vw,48px);right:clamp(20px,2.6vw,48px);display:flex;justify-content:space-between}.topline{top:clamp(23px,3.6vh,42px);align-items:flex-start}.place{font-weight:bold;letter-spacing:2px;gap:8px;color:#cbd8c7}.place:before{content:"";width:20px;height:2px;background:var(--mint)}h1{font-weight:480;font-size:clamp(36px,4.2vw,73px);letter-spacing:-.06em;line-height:1.08;margin:10px 0}.coords{font:11px var(--mono);letter-spacing:1.1px;color:#d6dbce}.badge{background:#141d194f;border:1px solid #c7d5c33b;padding:8px 11px;border-radius:5px;backdrop-filter:blur(6px);font-size:9px}.bottomline{bottom:24px;align-items:flex-end}.cam,.bearing{display:flex;align-items:center;gap:9px;text-shadow:0 1px 3px #101914}.cam{font-size:10px;letter-spacing:1.5px}.cam svg{color:var(--mint)}.bearing{gap:10px}.ticks{width:72px;height:6px;border-bottom:1px solid #d9e1d580;background:repeating-linear-gradient(90deg,#dee6dd9c 0 1px,transparent 1px 9px)}svg{display:block;flex:none}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.controls{padding:12px 19px;gap:16px;min-height:62px}.rightTools{margin-left:auto;gap:8px}button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer;border-radius:5px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center}button:hover{background:#ffffff12}button:focus-visible{outline:2px solid var(--mint)}#play{color:#17291d;background:var(--mint);width:35px;height:35px}#play:hover{background:#d5f5dc}.clock{font:13px var(--mono);letter-spacing:.7px;font-variant-numeric:tabular-nums}.sep{height:20px;width:1px;background:var(--line)}.wind{gap:9px;color:#afbbb1;font:11px var(--mono)}.zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px}.zoom output{min-width:37px;text-align:center;font:11px var(--mono)}.zoom button{height:30px;min-width:30px}.zoom svg{width:13px}.help{gap:22px;color:#a0aaa3}.help span,.engine{display:inline-flex;align-items:center;gap:8px}footer{display:flex;align-items:center;justify-content:space-between;height:48px;color:#748079;text-transform:none;font:11px "Inter","Segoe UI",Arial,sans-serif;letter-spacing:.15px}footer .icon{width:14px;height:14px;color:#8b988f}.engine{font:9px var(--mono);letter-spacing:1.3px;text-transform:uppercase}kbd{font:10px var(--mono);border:1px solid #536058;border-radius:3px;padding:0 3px}.touch{display:none!important}.fallback{position:absolute;inset:40% 15% auto;text-align:center;background:#17211eed;border-radius:8px;padding:18px}.nohud .hud{display:none}.frame:fullscreen{border:0;border-radius:0;display:flex;flex-direction:column}.frame:fullscreen .view{flex:1}.frame:fullscreen .controls{flex-shrink:0}.clean .controls,.clean .hud{display:none}.clean .view{height:100svh}.clean header,.clean footer{display:none}.clean main{width:100%;max-width:none}.clean .frame{border:0;border-radius:0}.restore{display:none;position:absolute;right:15px;bottom:15px;background:#1220198c;color:#eff7eb}.clean .restore{display:flex;opacity:.3}.clean .restore:hover,.clean .restore:focus{opacity:1}
+@media(pointer:coarse){.desktop{display:none!important}.touch{display:inline-flex!important}}
+@media(max-width:660px){header{height:60px}.brand{font-size:22px;gap:5px}.brand small,.engine,.wind,.windsep,.hintkey{display:none!important}.state{font-size:8px;letter-spacing:.9px}.controls{padding:10px;gap:10px;min-height:54px}.rightTools{gap:1px}.view{height:calc(100svh - 170px);min-height:300px}.badge{font-size:8px;padding:6px}.topline{left:18px;right:14px}.coords{font-size:9px}.bottomline{left:18px;right:16px}.ticks{width:34px}.clock{font-size:12px}.help{gap:14px}footer{height:48px}.cam,.bearing{font-size:8px}.zoom button{min-width:28px}.place{font-size:9px}.mark{width:31px}h1{font-size:38px}}
+@media(max-height:550px) and (orientation:landscape){header{height:45px}.view{min-height:160px;height:calc(100svh - 123px)}footer{height:28px}.controls{min-height:48px;padding:6px 14px}h1{font-size:30px}.topline{top:14px}.bottomline{bottom:10px}}
+
+#hideTouch, .restoreLabel { display: none; }
+@media (pointer: coarse), (max-width: 660px) {
+  #hide, .hintkey { display: none !important; }
+  #hideTouch, .clean #restore {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    display: inline-flex;
+    gap: 7px;
+    min-width: 44px;
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid #e9f2e95c;
+    border-radius: 9px;
+    color: #f5faf4;
+    background: #101a16d9;
+    opacity: 1;
+    font-size: 14px;
+    font-weight: 550;
+    touch-action: manipulation;
+    box-shadow: 0 1px 5px #0004;
+  }
+  .clean #hideTouch { display: none; }
+  .restoreLabel { display: inline; }
+  .bottomline { right: 150px; bottom: 29px; gap: 8px; }
+  .bottomline .bearing { margin-left: auto; white-space: nowrap; }
+  .clean .view { height: 100dvh; }
+}
+@media (max-width: 450px) {
+  .bottomline .ticks { display: none; }
+  .controls { gap: 3px; padding: 6px; }
+  .controls button, #play, .zoom button { min-width: 44px; height: 44px; }
+  .zoom output { min-width: 30px; }
+  #clock { font-size: 11px; }
+}
+@media (max-width: 350px) {
+  header, main, footer { width: calc(100% - 16px); }
+  .controls { gap: 1px; padding: 5px 3px; }
+  .bottomline { left: 12px; right: 137px; }
+}
+
+.header-actions { display: flex; align-items: center; gap: 22px; }
+#sceneButton { min-height: 44px; padding: 0 15px; border: 1px solid var(--line); border-radius: 8px; gap: 9px; }
+#sceneButton[aria-expanded="true"], #sceneButton:hover { border-color: #6c8071; background: #1d2821; }
+.scene-picker { box-sizing: border-box; width: min(430px, calc(100vw - 28px)); max-height: calc(100dvh - 36px); padding: 20px; overflow-y: auto; border: 1px solid #465249; border-radius: 14px; background: #19201c; color: var(--ink); box-shadow: 0 16px 80px #0009; }
+.scene-picker::backdrop { background: #08100cc9; }
+.scene-picker-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 10px; }
+.scene-picker h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.5px; font-weight: 570; margin: 0; }
+#closeScenes { width: 44px; height: 44px; }
+.scene-list { display: grid; gap: 6px; }
+.scene-link { display: flex; align-items: center; gap: 13px; min-height: 64px; padding: 8px 12px; color: var(--ink); text-decoration: none; border: 1px solid transparent; border-radius: 8px; }
+.scene-link:hover { background: #26302a; }
+.scene-link:focus-visible { outline: 2px solid var(--scene-accent); outline-offset: -2px; }
+.scene-link[aria-current="page"] { background: #252f28; border-color: #465348; }
+.scene-glyph { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 1px solid #465348; border-radius: 8px; color: var(--scene-accent); }
+.scene-glyph svg { width: 25px; height: 25px; }
+.scene-preview { width: 82px; height: 52px; position: relative; overflow: hidden; }
+.scene-preview img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.scene-text { display: grid; gap: 3px; }
+.scene-text strong { font-size: 15px; font-weight: 560; }
+.scene-text small { font-size: 13px; color: #b1bcb4; }
+.scene-check { margin-left: auto; color: var(--scene-accent); }
+@media(max-width:660px) {
+  .header-actions > .state { display: none; }
+  #sceneButton { padding: 0 12px; }
+  .scene-picker { padding: 14px; }
+}
+</style></head><body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol><symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m7 4 13 8-13 8z"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol><symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol><symbol id="mouse" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v5"/></symbol>
+<symbol id="windsock" viewBox="0 0 24 24"><path d="M2 8h13a3 3 0 1 0-3-3m-8 7h15a3 3 0 1 0-2-5M2 16h10a3 3 0 1 1-3 3"/></symbol><symbol id="pan" viewBox="0 0 24 24"><path d="M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5"/></symbol>
+</defs></svg>
+<header><div class="brand"><span class="mark"><svg viewBox="0 0 42 42" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 14c5-6 25-8 33-3 6 5-12 10-24 10-11 0-13-4-6-7 6-3 17-4 22-2M7 23c8 2 20-1 25-5M11 28c7 1 16-2 19-5M16 32c6 0 11-3 12-5M19 36c4 0 8-2 9-4"/></svg></span>Stormfield<small>ATMOSPHERIC SIMULATOR</small></div><div class="header-actions"><div class="state"><i class="dot"></i> SYSTEM ONLINE</div><button type="button" id="sceneButton" aria-haspopup="dialog" aria-controls="scenePicker" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 16 5-5 4 3.5 3-2.5 4.5 3.7"/><circle cx="16.5" cy="8.4" r="1.4"/></svg>Scenes</button></div></header>
+<main><section class="frame" id="frame" aria-label="Interactive tornado simulation"><div class="view"><canvas id="scene" aria-label="360 degree view of the Kansas plains. Drag or use arrow keys to look around, scroll or pinch to zoom." tabindex="0"></canvas><div class="hud"><div class="topline"><div><div class="place">CENTRAL KANSAS</div><h1>Prairie supercell</h1><div class="coords">38.36° N &nbsp; 98.76° W</div></div><div class="badge"><i class="dot"></i><span id="live">LIVE RENDER</span></div></div><div class="bottomline"><div class="cam"><i data-icon="target"></i><span id="camMode">AUTO TRACK</span></div><div class="bearing"><span class="ticks"></span><span id="bearing">N 000°</span></div></div></div><button id="hideTouch" aria-label="Hide controls"><i data-icon="eye"></i>Hide controls</button><button class="restore" id="restore" aria-label="Show controls" title="Show controls"><i data-icon="eye"></i><span class="restoreLabel">Show controls</span></button></div>
+<div class="controls"><button id="play" title="Pause (Space)" aria-label="Pause simulation"><i data-icon="pause"></i></button><output class="clock" id="clock">00:00</output><button id="restart" title="Restart simulation" aria-label="Restart simulation"><i data-icon="reset"></i></button><span class="sep windsep"></span><div class="wind"><i data-icon="windsock"></i><span id="wind">SW 23 mph</span></div><div class="rightTools"><div class="zoom"><button id="out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button><output id="zoom">1.0×</output><button id="in" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button></div><button id="hide" aria-label="Hide controls" title="Hide controls (H)"><i data-icon="eye"></i></button><button id="fullBtn" aria-label="Toggle fullscreen" title="Fullscreen"><i data-icon="full"></i></button></div></div></section></main>
+<footer><div class="help"><span><i data-icon="pan"></i>Drag to look</span><span class="desktop"><i data-icon="mouse"></i>Scroll to zoom</span><span class="touch">Pinch to zoom</span><span class="hintkey"><kbd>H</kbd> Hide controls</span></div><span class="engine">PROCEDURAL ENVIRONMENT &nbsp;/&nbsp; WEBGL 2</span></footer>
+<dialog id="scenePicker" class="scene-picker" aria-labelledby="scenePickerTitle"><div class="scene-picker-head"><h2 id="scenePickerTitle">Scenes</h2><button id="closeScenes" type="button" aria-label="Close scene picker"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><nav class="scene-list" aria-label="Storm scenes"><a class="scene-link" href="./" style="--scene-accent:#b8e2c2" aria-current="page"><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6c4-2 12-2 18 0M5 9c4 1 9 1 13-.5M8 12.2c2.8.6 5.6.2 8-1M10 15c1.8.2 3.2-.3 4.5-1M11 18l2-1m-2.5 4 1.5-1"/></svg><img data-preview="./previews/kansas.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>Prairie supercell</strong><small>Central Kansas</small></span><svg class="icon scene-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></a><a class="scene-link" href="./colorado/" style="--scene-accent:#e6b98e"><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5c4.5-1.4 11-.8 15.4 1.5-4.4.8-6.2 2.2-6.2 4.4 0 1.9 3.3 2.4 3.2 4.3-.1 1.6-2 2.9-2.5 5M5.7 8c2.1-.4 3.3-.4 5.2 0"/></svg><img data-preview="./previews/colorado.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>Sunset rope tornado</strong><small>Colorado High Plains</small></span></a><a class="scene-link" href="./florida/" style="--scene-accent:#98d8d6"><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3.4 5.7C6.9 4 15.5 4 20.6 6c-5.6 1.9-7.4 3.6-7.7 6.8l-.6 4.4M3 19.2c1.8 1.4 4.2 1.4 6 0 1.8 1.4 4.2 1.4 6 0 1.8 1.4 4.2 1.4 6 0"/></svg><img data-preview="./previews/florida.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>Coastal waterspout</strong><small>Florida Keys</small></span></a><a class="scene-link" href="./oklahoma/" style="--scene-accent:#b5c1ee"><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6c5-1.2 12-1.1 18 0M4.7 8.8l4.1 8.7h4.1l5.7-9.1M17.9 12.8l-2 3.9h2.2l-2 4.2"/></svg><img data-preview="./previews/oklahoma.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>Blue-hour wedge</strong><small>Oklahoma wheat country</small></span></a></nav></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const scenePicker = $('scenePicker');
+const sceneButton = $('sceneButton');
+sceneButton.addEventListener('click', () => {
+for (const image of scenePicker.querySelectorAll('img[data-preview]')) {
+image.src = image.dataset.preview;
+image.removeAttribute('data-preview');
+}
+scenePicker.showModal();
+sceneButton.setAttribute('aria-expanded','true');
+scenePicker.querySelector('[aria-current="page"]').focus({preventScroll:true});
+});
+$('closeScenes').addEventListener('click', () => scenePicker.close());
+scenePicker.addEventListener('click', event => {
+if (event.target !== scenePicker) return;
+const rect = scenePicker.getBoundingClientRect();
+if (event.clientX < rect.left || event.clientX > rect.right ||
+event.clientY < rect.top || event.clientY > rect.bottom) scenePicker.close();
+});
+scenePicker.addEventListener('keydown', event => event.stopPropagation());
+scenePicker.addEventListener('close', () => {
+sceneButton.setAttribute('aria-expanded','false');
+sceneButton.focus({preventScroll:true});
+});
+window.addEventListener('pageshow', e => {
+if (e.persisted && scenePicker.open) scenePicker.close();
+});
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML='<svg class="icon" aria-hidden="true"><use href="#'+el.dataset.icon+'"/></svg>');
+function makeCamera(canvas) {
+const tau = Math.PI * 2;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const wrapped = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
+const pointers = new Map();
+let yaw = -0.11, pitch = 0.10;
+let zoom = 1, targetZoom = 1, tanHalf = Math.tan(23 * Math.PI / 180);
+let lastInput = -Infinity, lastFrame = null;
+let returnYaw = 0, returnPitch = 0, returning = false;
+let gesture = null;
+const idleDelay = 5000;
+const returnDuration = 3700;
+function input() {
+lastInput = performance.now();
+returning = false;
+}
+function zoomBy(multiplier) {
+if (!Number.isFinite(multiplier) || multiplier <= 0) return;
+targetZoom = clamp(targetZoom * multiplier, 0.68, 3.5);
+input();
+}
+function measure() {
+const [a,b] = pointers.values();
+if (!a) return null;
+if (!b) return { x: a.x, y: a.y, span: 0 };
+return { x: (a.x+b.x)*0.5, y: (a.y+b.y)*0.5, span: Math.hypot(a.x-b.x, a.y-b.y) };
+}
+canvas.style.touchAction = 'none';
+if (!canvas.hasAttribute('tabindex')) canvas.tabIndex = 0;
+canvas.addEventListener('pointerdown', e => {
+if (e.pointerType === 'mouse' && e.button !== 0) return;
+canvas.focus({ preventScroll: true });
+canvas.setPointerCapture(e.pointerId);
+pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+gesture = measure();
+canvas.classList.add('dragging');
+input();
+});
+canvas.addEventListener('pointermove', e => {
+if (!pointers.has(e.pointerId)) return;
+pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+const next = measure();
+const sensitivity = 2 * Math.atan(tanHalf) / Math.max(1, canvas.clientHeight);
+yaw = wrapped(yaw - (next.x-gesture.x) * sensitivity);
+pitch = clamp(pitch + (next.y-gesture.y) * sensitivity, -1.45, 1.45);
+if (gesture.span > 4 && next.span > 4) zoomBy(next.span / gesture.span);
+gesture = next;
+input();
+});
+function endPointer(e) {
+if (!pointers.delete(e.pointerId)) return;
+gesture = measure();
+if (!pointers.size) canvas.classList.remove('dragging');
+input();
+}
+for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+canvas.addEventListener(type, endPointer);
+}
+canvas.addEventListener('wheel', e => {
+e.preventDefault();
+const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1;
+zoomBy(Math.exp(-clamp(e.deltaY * unit, -500, 500) * 0.0016));
+}, { passive: false });
+canvas.addEventListener('keydown', e => {
+if (e.ctrlKey || e.metaKey || e.altKey) return;
+const step = (e.shiftKey ? 0.16 : 0.055) / zoom;
+if (e.key === 'ArrowLeft') yaw = wrapped(yaw-step);
+else if (e.key === 'ArrowRight') yaw = wrapped(yaw+step);
+else if (e.key === 'ArrowUp') pitch = clamp(pitch+step, -1.45, 1.45);
+else if (e.key === 'ArrowDown') pitch = clamp(pitch-step, -1.45, 1.45);
+else return;
+e.preventDefault();
+input();
+});
+function recenter() {
+lastInput = performance.now() - idleDelay;
+targetZoom = 1;
+returning = false;
+}
+function sample(time, aspect, nowMs = performance.now()) {
+const dt = lastFrame === null ? 1/60 : clamp((nowMs-lastFrame)/1000, 0, 0.24);
+lastFrame = nowMs;
+zoom += (targetZoom-zoom) * (1 - Math.exp(-12*dt));
+const baseTan = Math.tan(23*Math.PI/180) * clamp(Math.pow(1.7/aspect,0.34), 1, 1.55);
+tanHalf = baseTan / zoom;
+const ro = [0.21*Math.sin(time*0.074), 2.0+0.025*Math.sin(time*0.16), 0.9*Math.sin(time*0.042)];
+const stormX = -60 + 250*Math.sin(time*0.018);
+const stormZ = 950 + 35*Math.sin(time*0.012);
+const pathYaw = Math.atan2(stormX-ro[0],stormZ-ro[2])
+- Math.atan(0.06*tanHalf*aspect) + 0.012*Math.sin(time*0.074);
+const pathPitch = Math.atan(0.325*tanHalf) + 0.0035*Math.sin(time*0.089);
+const idle = nowMs - lastInput;
+const manual = pointers.size > 0 || idle < idleDelay;
+if (!manual) {
+if (!returning) {
+returnYaw = yaw;
+returnPitch = pitch;
+returning = true;
+}
+const f = clamp((idle-idleDelay)/returnDuration,0,1);
+const smooth = f*f*(3-2*f);
+yaw = wrapped(returnYaw + wrapped(pathYaw-returnYaw)*smooth);
+pitch = returnPitch + (pathPitch-returnPitch)*smooth;
+}
+const gust = 0.18+0.82*Math.pow(0.5+0.5*Math.sin(time*0.39-1),3);
+const a = yaw + 0.0015*gust*(Math.sin(time*6.3)+0.37*Math.sin(time*11.47));
+const b = pitch + 0.0012*gust*(Math.sin(time*5.13+1.8)+0.41*Math.sin(time*9.3));
+const sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b);
+const forward = [sa*cb,sb,ca*cb];
+const horizontal = [ca,0,-sa], vertical = [-sa*sb,cb,-ca*sb];
+const roll = .0018*gust*Math.sin(time*2.2)+.0009*Math.sin(time*.35);
+const right = horizontal.map((x,i)=>x*Math.cos(roll)+vertical[i]*Math.sin(roll));
+const up = vertical.map((x,i)=>x*Math.cos(roll)-horizontal[i]*Math.sin(roll));
+return {ro, right, up, forward, tanHalf, aspect, heading: ((a%tau+tau)%tau)*180/Math.PI, zoom, manual};
+}
+return { sample, recenter, zoomBy };
+}
+function makeWheat(gl) {
+function shader(type, source) {
+const s = gl.createShader(type);
+gl.shaderSource(s, source);
+gl.compileShader(s);
+return s;
+}
+const vs = shader(gl.VERTEX_SHADER, `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 corner;
+layout(location = 1) in vec4 clump;
+layout(location = 2) in vec2 variation;
+uniform vec3 ro, cameraRight, cameraUp, cameraForward;
+uniform vec2 projection;
+uniform float time, detailRange;
+out highp vec2 tuftUV;
+flat out highp vec2 plantTile;
+out highp vec2 planting;
+out float lighting, fade;
+out vec3 aerialLight;
+out highp vec3 eyeDelta;
+void main() {
+vec2 offset = clump.xy - ro.xz;
+float distanceXZ = length(offset);
+vec2 lateral = vec2(offset.y, -offset.x) / max(0.1,distanceXZ);
+float h = corner.y;
+vec2 pos = clump.xy + lateral * ((corner.x - 0.5) * clump.z);
+planting=pos;
+float front = sin(dot(pos,vec2(0.31,0.125)) - time * 1.47);
+float gust = smoothstep(-0.70,0.88, front + 0.43 * sin(dot(pos,vec2(0.151,-0.21)) - time*0.83));
+float flutter = sin(time * 3.1 - dot(pos,vec2(1.17,-0.34)) + variation.y * 13.0);
+float bend = (0.065 + 0.31 * gust + 0.035 * flutter) * clump.w;
+pos += vec2(bend, 0.28*bend + 0.023*flutter) * (h*h);
+vec3 p = vec3(pos.x, h*clump.w*(1.0-0.14*gust*h) - 0.028, pos.y) - ro;
+eyeDelta = p;
+float z = dot(p,cameraForward);
+gl_Position = vec4(dot(p,cameraRight)*projection.x, dot(p,cameraUp)*projection.y, z-0.15, z);
+float tileId = variation.x;
+float tx = variation.y > 0.5 ? 1.0 - corner.x : corner.x;
+float tuftCount=tileId<12.0?max(1.0,floor(clump.z/1.13+0.5)):1.0;
+tuftUV=vec2(tx*tuftCount,1.0-h);
+float roadX=.16*clump.y+.65*sin(clump.y*.044)+.22*sin(clump.y*.138);
+plantTile=vec2(tileId,float(tileId<12. && abs(clump.x-roadX)<4.1+.65*clump.z));
+float fieldTone = 0.96 + 0.055*sin(dot(pos,vec2(0.23,0.13))) + 0.033*sin(dot(pos,vec2(-0.17,0.06)));
+lighting = fieldTone * (0.76 + 0.20 * variation.y + 0.13 * gust) * (0.78 + h * 0.22);
+fade = 1.0-smoothstep(detailRange*.68,detailRange,distanceXZ);
+float haze=(1.0-exp(-distanceXZ*.0019))*.67;
+float west=smoothstep(-.2,.9,dot(offset,vec2(-.87,.15))/max(.1,distanceXZ));
+aerialLight=haze*mix(vec3(.285,.301,.267),vec3(.518,.493,.360),west);
+lighting*=1.-haze;
+}`);
+const fs = shader(gl.FRAGMENT_SHADER, `#version 300 es
+precision mediump float;
+uniform sampler2D wheatAtlas;
+uniform highp vec3 ro;
+in highp vec3 eyeDelta;
+in highp vec2 tuftUV;
+flat in highp vec2 plantTile;
+in highp vec2 planting;
+in float lighting,fade;
+in vec3 aerialLight;
+out vec4 outColor;
+void main() {
+highp float tile=plantTile.x;
+if(tile<12.) tile=mod(tile+floor(tuftUV.x)*5.,12.);
+highp vec2 local=vec2(fract(tuftUV.x),tuftUV.y);
+highp vec2 uv=(vec2(mod(tile,4.),floor(tile/4.))+local*.998+.001)*.25;
+vec4 c=textureGrad(wheatAtlas,uv,dFdx(tuftUV)*.2495,dFdy(tuftUV)*.2495);
+highp vec2 slope=eyeDelta.xy*sign(eyeDelta.z)/max(.04,abs(eyeDelta.z));
+highp vec2 angularPixel=fwidth(slope);
+if(c.a<.012) discard;
+float coverage=fade;
+if(plantTile.y>.5) {
+highp float roadX=.16*planting.y+.65*sin(planting.y*.044)+.22*sin(planting.y*.138);
+coverage*=smoothstep(3.20,3.54,abs(planting.x-roadX));
+}
+highp float across=eyeDelta.x-.16*eyeDelta.z-.0073*eyeDelta.y;
+if(abs(eyeDelta.z)>15. && across>3.90) {
+highp float lineDepth=(5.1+.16*ro.z+.0073*ro.y-ro.x)/across;
+highp float lineZ=ro.z+eyeDelta.z*lineDepth;
+highp float poleZ=18.+43.*floor((lineZ-18.)/43.+.5);
+highp float depth=(poleZ-ro.z)/eyeDelta.z;
+highp vec2 crossPoint=ro.xy+eyeDelta.xy*depth;
+highp float x=crossPoint.x-(5.1+poleZ*.16+.0073*crossPoint.y);
+highp float radius=.116-.0036*crossPoint.y;
+highp float feather=max(.008,abs(poleZ-ro.z)*(angularPixel.x+.0073*angularPixel.y));
+if(depth>0. && depth<1. && crossPoint.y>0.)
+coverage*=1.-clamp((radius+.5*feather-abs(x))/feather,0.,1.);
+}
+outColor=vec4(c.rgb*lighting+c.a*aerialLight,c.a)*coverage;
+}`);
+const program = gl.createProgram();
+gl.attachShader(program,vs); gl.attachShader(program,fs); gl.linkProgram(program);
+let seed = 376013;
+const random = () => {
+seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+return seed / 4294967296;
+};
+const atlas = document.createElement('canvas');
+const tile = 256, grid = 4;
+atlas.width = atlas.height = tile * grid;
+const ctx = atlas.getContext('2d');
+const tint = (rgb, light) => 'rgb(' + rgb.map(c => Math.round(c * light)).join(',') + ')';
+const spikelets = [new Path2D(),new Path2D()], awns = new Path2D();
+for (let i = 0; i < 10; ++i) {
+const side = i % 2, y = -1.6*i;
+const w = (side ? 1 : -1)*(1.5+1.5*Math.sin(Math.PI*i/10));
+const path = spikelets[side];
+path.moveTo(0,y+1.2);
+path.quadraticCurveTo(w,y,w*1.13,y-4.4);
+path.quadraticCurveTo(.2*w,y-3,0,y+1.2);
+awns.moveTo(w,y-3.1);
+awns.lineTo(w*(1.65+.2*Math.sin(i*2.4)),y-9-1.7*Math.sin(i*1.9));
+}
+for (let k = 0; k < grid * grid; ++k) {
+ctx.save();
+ctx.translate((k % grid) * tile, Math.floor(k / grid) * tile);
+ctx.beginPath();
+ctx.rect(2, 2, tile - 4, tile - 4);
+ctx.clip();
+ctx.lineCap = 'round';
+if (k >= 12) {
+for (let blade = 0; blade < 53; ++blade) {
+let x = 25 + random()*204, y = 251 + random()*6;
+let h = 50 + 161*Math.pow(random(),1.4);
+let dx = (random()-0.48)*(50+0.37*h);
+ctx.beginPath();
+ctx.moveTo(x-1.4,y);
+ctx.quadraticCurveTo(x+0.08*dx,y-0.72*h,x+dx,y-h+0.30*Math.abs(dx));
+ctx.quadraticCurveTo(x+0.17*dx+2,y-0.61*h,x+2,y);
+ctx.fillStyle = tint(blade%4 ? [94,99,52] : [140,133,74],0.58+0.50*random());
+ctx.fill();
+}
+ctx.restore();
+continue;
+}
+for (let j = 0; j < 29; ++j) {
+let root = 29 + random() * 198;
+let base = 254 - random() * 5;
+let height = (0.66 + 0.32 * random()) * (0.92 + 0.08 * Math.sin(Math.PI * root / tile)) * 219;
+let bow = (random() - 0.5) * 58;
+const sx = u => root + bow * u * u;
+const sy = u => base - height * u;
+let light = (0.47 + 0.48 * (j / 29) + 0.26 * random());
+let green = random() < 0.31;
+let shaft = green ? [105, 108, 58] : [132, 117, 72];
+ctx.strokeStyle = tint(shaft, light);
+ctx.lineWidth = 0.85 + random() * 0.50;
+ctx.beginPath();
+ctx.moveTo(sx(0), sy(0));
+ctx.quadraticCurveTo(root, base - 0.5 * height, sx(1), sy(1));
+ctx.stroke();
+for (let leaf = 0; leaf < 3; ++leaf) {
+let u = 0.12 + leaf * 0.20 + random() * 0.10;
+let px = sx(u), py = sy(u);
+let dir = random() < 0.5 ? -1 : 1;
+let span = dir * (13 + random() * 25) * (1.13 - 0.50 * u);
+let rise = 16 + random() * 22, droop = rise * (0.4 + random() * 0.80);
+ctx.beginPath();
+ctx.moveTo(px, py);
+ctx.quadraticCurveTo(px + span * 0.48, py - rise, px + span, py - rise + droop);
+ctx.quadraticCurveTo(px + span * 0.60, py - rise + 5.5, px, py);
+ctx.fillStyle = tint(green ? [99,105,52] : [126,114,67], light * (0.73 + random() * 0.25));
+ctx.fill();
+}
+let x = sx(1), y = sy(1);
+let headLength = 12 + random() * 8;
+let angle = 2.0 * bow / height + (random() - 0.5) * 0.28;
+ctx.save();
+ctx.translate(x, y);
+ctx.rotate(angle);
+ctx.strokeStyle = tint([172,147,91],light);
+ctx.lineWidth = 1.45;
+ctx.beginPath(); ctx.moveTo(0,1); ctx.lineTo(0,-headLength); ctx.stroke();
+ctx.scale(1,headLength/16);
+const grain = green ? [146,135,76] : [176,148,86];
+ctx.fillStyle = tint(grain,light*0.88);
+ctx.fill(spikelets[0]);
+ctx.fillStyle = tint(grain,light*1.10);
+ctx.fill(spikelets[1]);
+ctx.strokeStyle = tint([186,163,111],light);
+ctx.lineWidth = 0.61;
+ctx.stroke(awns);
+for(let advance = 0; advance < 30; ++advance) random();
+ctx.restore();
+}
+ctx.restore();
+}
+if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error([vs,fs].map(sh=>gl.getShaderInfoLog(sh)).join("\n") || gl.getProgramInfoLog(program));
+gl.deleteShader(vs); gl.deleteShader(fs);
+const uniforms = {};
+for (const name of ['ro','cameraRight','cameraUp','cameraForward','projection','time','detailRange','wheatAtlas'])
+uniforms[name] = gl.getUniformLocation(program,name);
+const tex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, tex);
+const oldPremultiply = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL);
+const oldFlip = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, oldPremultiply);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, oldFlip);
+gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+const clusters = [];
+function plantRing(inner,outer,spacing) {
+for (let v = -outer; v < outer; v+=spacing) {
+for (let u = -outer; u < outer; u+=spacing) {
+let z = v + spacing * random(), x = u + spacing * random();
+let r = z*z + x*x;
+if (r >= outer*outer || r < inner*inner) continue;
+let roadX = 0.16*z + 0.65*Math.sin(z*0.044) + 0.22*Math.sin(z*0.138);
+let roadDistance = Math.abs(x - roadX);
+if (roadDistance < 3.48 + 0.10 * Math.sin(z*0.43)) continue;
+const edge = Math.min(1, (roadDistance - 3.35) / 0.6);
+const h = (0.88 + 0.30*random() + 0.04*Math.sin(z*0.71 + x*0.34)) * (0.89 + 0.11*edge);
+let w = spacing * (1.67 + random()*0.57);
+clusters.push([x,z,w,h,Math.floor(random()*12),random(),r]);
+}
+}
+}
+for (const ring of [[0,11,.51],[11,23,.74],[23,43,1.18],[43,67,2.05],[67,88,2.95]])
+plantRing(...ring);
+for (let side of [-1,1]) {
+for (let z = -54; z <= 54; z += 0.12+0.36*random()) {
+const roadX = 0.16*z + 0.65*Math.sin(z*0.044) + 0.22*Math.sin(z*0.138);
+const x = roadX + side*(2.59+0.78*random()+0.09*Math.sin(z*0.91));
+const height = 0.12 + random()*0.22 + 0.05*Math.sin(z*1.18);
+clusters.push([x,z,0.22+0.39*random(),height,12+Math.floor(random()*4),random(),z*z+x*x]);
+}
+}
+for (const ring of [[88,135,3.65],[135,193,5.10],[193,258,6.70]])
+plantRing(...ring);
+clusters.sort((a,b) => b[6]-a[6]);
+const instanceData = new Float32Array(clusters.length*6);
+clusters.forEach((c,i) => { c.pop(); instanceData.set(c,i*6); });
+const visible = new Float32Array(instanceData.length);
+let lastView, visibleCount = 0;
+const vertices = [];
+for (let row = 0; row < 5; ++row) {
+vertices.push(0,row/4,1,row/4);
+}
+const vao = gl.createVertexArray();
+gl.bindVertexArray(vao);
+const mesh = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,mesh);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const instances = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,instances);
+gl.bufferData(gl.ARRAY_BUFFER,instanceData.byteLength,gl.DYNAMIC_DRAW);
+gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,4,gl.FLOAT,false,24,0);
+gl.vertexAttribDivisor(1,1);
+gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,2,gl.FLOAT,false,24,16);
+gl.vertexAttribDivisor(2,1);
+gl.bindVertexArray(null);
+return function drawWheat({time,ro,right,up,forward,tanHalf,aspect}) {
+const width = tanHalf*aspect;
+const focalPixels=gl.drawingBufferHeight/(2*tanHalf);
+const detailRange=Math.max(88,Math.min(258,.104*focalPixels));
+const viewKey = [Math.atan2(forward[0],forward[2])*32, Math.asin(forward[1])*32,
+width*42,tanHalf*40,ro[2],detailRange/8].map(Math.floor).join('/');
+if (viewKey !== lastView) {
+lastView = viewKey;
+let written = 0;
+const rangeSquared=(detailRange+9)*(detailRange+9);
+for (let i = 0; i < instanceData.length; i += 6) {
+const x=instanceData[i]-ro[0], z=instanceData[i+1]-ro[2], y=0.5*instanceData[i+3]-ro[1];
+if(x*x+z*z>rangeSquared)continue;
+const depth=x*forward[0]+y*forward[1]+z*forward[2];
+const radius=instanceData[i+2]*0.5+2.1;
+if (depth < -radius) continue;
+const padding=radius+.066*(Math.abs(x)+Math.abs(z)+2);
+if (Math.abs(x*right[0]+y*right[1]+z*right[2]) > width*depth+padding*(1+width)) continue;
+if (Math.abs(x*up[0]+y*up[1]+z*up[2]) > tanHalf*depth+padding*(1+tanHalf)) continue;
+for (let c = 0; c < 6; c++) visible[written++] = instanceData[i+c];
+}
+visibleCount = written/6;
+gl.bindBuffer(gl.ARRAY_BUFFER,instances);
+if (written) gl.bufferSubData(gl.ARRAY_BUFFER,0,visible,0,written);
+}
+gl.useProgram(program);
+gl.bindVertexArray(vao);
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D,tex);
+gl.uniform1i(uniforms.wheatAtlas,0);
+for (const [location, vector] of [[uniforms.ro,ro],[uniforms.cameraRight,right],[uniforms.cameraUp,up],[uniforms.cameraForward,forward]])
+gl.uniform3fv(location,vector);
+gl.uniform1f(uniforms.time,time);
+gl.uniform1f(uniforms.detailRange,detailRange);
+gl.uniform2f(uniforms.projection,1/(tanHalf*aspect),1/tanHalf);
+gl.disable(gl.CULL_FACE);
+gl.disable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,vertices.length/2,visibleCount);
+gl.disable(gl.BLEND);
+gl.bindVertexArray(null);
+};
+}
+function makeChaff(gl) {
+const program = gl.createProgram();
+const sources = [`#version 300 es
+precision highp float;
+uniform float t;
+uniform vec3 ro,rt,up,fw;
+uniform vec2 lens;
+out vec4 shade;
+out vec2 shapeUV;
+flat out float shape;
+float hash(float n){ return fract(sin(n*17.529+1.61)*14872.217); }
+void main(){
+float seed=float(gl_InstanceID)+1.;
+float age=fract(t*(.080+.046*hash(seed))+hash(seed+34.));
+float fade=smoothstep(0.,.13,age)*(1.-smoothstep(.78,1.,age));
+float drift=(age-.5)*34.;
+vec3 p=vec3(drift+sin(age*13.+seed)*.46,
+.45+hash(seed+13.)*.57+sin(age*3.14159)*pow(hash(seed+54.),2.)*2.3,
+(hash(seed+45.)-.5)*39.+drift*.28+sin(t*.94+seed)*.22);
+vec2 v=vec2(dot(p-ro,rt),dot(p-ro,up));
+float z=dot(p-ro,fw);
+shape=hash(seed+4.);
+float phase=t*(1.4+hash(seed)*2.1)+seed;
+float wind=sin(.31*p.x+.125*p.z-1.47*t)+.43*sin(.151*p.x-.21*p.z-.83*t);
+fade*=smoothstep(-.79,.83,wind)*smoothstep(.72,2.25,z);
+shapeUV=vec2((gl_VertexID%2)*2-1,(gl_VertexID/2)*2-1);
+vec2 along=normalize(vec2(.7+.3*cos(phase),sin(phase)))*(.010+.020*pow(shape,1.5));
+vec2 across=vec2(-along.y,along.x)*(.09+.21*(1.-shape)*abs(cos(phase*.89)));
+v+=along*shapeUV.x+across*shapeUV.y;
+gl_Position=vec4(v*lens,z-.12,z);
+shade=vec4(mix(vec3(.24,.22,.132),vec3(.59,.50,.28),.5+.5*cos(phase)),.63*fade);
+}`,`#version 300 es
+precision mediump float;
+in vec4 shade;
+in vec2 shapeUV;
+flat in float shape;
+out vec4 color;
+void main(){
+float u=shapeUV.x, bend=shape>.57?.22*u*u:-.18*u;
+float width=mix(sqrt(max(0.,1.-u*u)),.84*(1.-.68*abs(u)),shape);
+float edge=width-abs(shapeUV.y-bend);
+float footprint=max(.03,fwidth(edge));
+color=vec4(shade.rgb,shade.a*clamp(.5+edge/footprint,0.,1.));
+}`];
+sources.forEach((source,i)=>{
+const s=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);
+gl.shaderSource(s,source);gl.compileShader(s);
+if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+gl.attachShader(program,s);gl.deleteShader(s);
+});
+gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+const u=Object.fromEntries(['t','ro','rt','up','fw','lens'].map(k=>[k,gl.getUniformLocation(program,k)]));
+return (c,t)=>{
+gl.useProgram(program);
+gl.uniform1f(u.t,t);
+gl.uniform3fv(u.ro,c.ro);gl.uniform3fv(u.rt,c.right);gl.uniform3fv(u.up,c.up);gl.uniform3fv(u.fw,c.forward);
+gl.uniform2f(u.lens,1/(c.tanHalf*c.aspect),1/c.tanHalf);
+gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,34);
+gl.disable(gl.BLEND);
+};
+}
+const canvas=$('scene'), camera=makeCamera(canvas);
+const write=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value};
+let paused=false, time=0, previous=null;
+const frame=$('frame');
+function setPlaying(value){
+paused=!value;
+$('play').querySelector('use').setAttribute('href',paused?'#start':'#pause');
+$('play').setAttribute('aria-label',paused?'Resume simulation':'Pause simulation');
+$('play').title=paused?'Resume (Space)':'Pause (Space)';
+$('live').textContent=paused?'PAUSED':'LIVE RENDER';
+}
+$('play').onclick=()=>setPlaying(paused);
+$('restart').onclick=()=>{time=0;previous=null;camera.recenter();setPlaying(true)};
+$('in').onclick=()=>camera.zoomBy(1.25);
+$('out').onclick=()=>camera.zoomBy(.8);
+function clean(v){
+if (v === document.body.classList.contains('clean')) return;
+document.body.classList.toggle('clean',v);
+const mobileToggle = $('hideTouch').offsetWidth > 0;
+const next = v ? $('restore') : $(mobileToggle ? 'hideTouch' : 'hide');
+next.focus({preventScroll:true});
+}
+$('hide').onclick=$('hideTouch').onclick=()=>clean(true);$('restore').onclick=()=>clean(false);
+$('fullBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await frame.requestFullscreen()}catch{clean(true)}};
+window.addEventListener('keydown',e=>{
+if(e.ctrlKey||e.altKey||e.metaKey)return;
+if(e.key.toLowerCase()==='h')clean(!document.body.classList.contains('clean'));
+if(e.key==='Escape')clean(false);
+if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();setPlaying(paused)}
+});
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
+function setup(){
+if(!gl)throw Error('WebGL 2 is unavailable');
+const shader=(type,src)=>{
+const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+return s;
+};
+const v=shader(gl.VERTEX_SHADER,`#version 300 es
+out vec2 screen;
+void main(){screen=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2))*2.-1.;gl_Position=vec4(screen,0.,1.);}`);
+const common=`#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+precision highp sampler3D;
+in vec2 screen; out vec4 pixel;
+uniform vec3 ro,fw,rt,up;
+uniform float aspect,lens,t;
+uniform sampler3D cells;
+float n3(vec3 p){vec3 f=fract(p);return textureLod(cells,(floor(p)+f*f*(3.-2.*f)+.5)/64.,0.).r;}
+float fb(vec3 p){return .516*n3(p)+.258*n3(p*2.03+7.1)+.129*n3(p*4.13-9.2)+.065*n3(p*8.37+31.)+.032*n3(p*16.87-2.);}
+vec2 track(float t){return vec2(-60.+250.*sin(t*.018),950.+35.*sin(t*.012));}
+`;
+function pass(body,names){
+const program=gl.createProgram();
+const fragment=shader(gl.FRAGMENT_SHADER,common+body);
+gl.attachShader(program,v);gl.attachShader(program,fragment);gl.linkProgram(program);
+return {program,fragment,names};
+}
+function finishPass(pass){
+if(!gl.getProgramParameter(pass.program,gl.LINK_STATUS)){
+throw Error(gl.getShaderInfoLog(pass.fragment)||gl.getProgramInfoLog(pass.program));
+}
+gl.deleteShader(pass.fragment);
+pass.uniforms=Object.fromEntries(pass.names.split(' ').map(k=>[k,gl.getUniformLocation(pass.program,k)]));
+}
+const clouds=pass(`
+float skySquare(float x){return x*x;}
+float skyWallDensity(vec3 p,float phase) {
+vec2 offset=vec2(p.x+.018,(p.z-1.)*1.66);
+float radius=length(offset);
+float base=.300+.270*(1.-exp(-3.45*radius*radius))+.041*p.x;
+base+=.077*(1.-exp(-18.6*radius*radius))-.022*sin(3.6*p.x+.9);
+float turn=1.09*radius-.76*p.y+phase;
+float sn=sin(turn),cs=cos(turn);
+vec2 rot=mat2(cs,-sn,sn,cs)*offset;
+vec3 q=vec3(rot*6.7, (p.y-base*.52)*14.);
+float broad=n3(q);
+float v=n3(q*2.07+vec3(1.7*broad,-1.2*broad,.6));
+float density=(p.y-base)*6.9+.76*(broad-.52)+.42*(v-.48);
+if(density>-.21)density+=.20*(n3(q*4.67+v*1.75)-.5)+.064*(n3(q*9.03+v)-.49);
+return density;
+}
+vec3 skyWall(vec3 under,vec2 p,float t,float flank) {
+float start=.59,stepZ=.035;
+float phase=.034*sin(.015*t);
+vec4 sum=vec4(0.);
+vec3 sun=vec3(-.075,-.008,.057);
+for(int i=0;i<24;i++){
+float z=start+(float(i)+.45)*stepZ;
+vec3 world=vec3(p*z,z);
+float d=skyWallDensity(world,phase);
+if(d>.002){
+float toward=skyWallDensity(world+sun,phase);
+float light=clamp(.19+1.8*(d-toward),0.,1.);
+vec3 dark=vec3(.116,.145,.158);
+vec3 bright=mix(vec3(.480,.514,.509),vec3(.618,.609,.517),flank);
+float thin=exp(-2.20*max(toward,0.));
+vec3 c=mix(dark,bright,.07+.92*light*(.38+.62*thin));
+c+=vec3(.11,.111,.092)*thin*.56;
+float alpha=(1.-exp(-min(d,1.4)*stepZ*33.))*(1.-sum.a);
+sum+=vec4(c,1.)*alpha;
+if(sum.a>.98)break;
+}
+}
+return mix(under,sum.rgb+under*(1.-sum.a),.62);
+}
+float skyBank(vec3 p) {
+float deckA=1.-length((p-vec3(-1.48,.82,2.30))*vec3(.57,2.23,1.32));
+float deckB=1.-length((p-vec3(.98,.87,2.75))*vec3(.54,2.32,1.10));
+float deckC=1.-length((p-vec3(-.12,1.12,1.96))*vec3(.41,2.85,1.35));
+float crest=max(max(deckA,deckB),deckC);
+if(crest<-.43)return -.2;
+vec3 n=p*vec3(3.2,4.6,3.26);
+float broad=n3(n);
+float detail=n3(n*2.07+vec3(broad*.91,broad*1.42,-broad));
+float rho=crest*.58+.48*(broad-.50)+.29*(detail-.53);
+if(rho>-.14)rho+=.15*(n3(n*4.77+2.20*detail)-.5)+.075*(n3(n*10.75+detail)-.52);
+return rho;
+}
+vec3 skyRainDeck(vec3 bg,vec3 rd,float t,float warm) {
+if(rd.z<.10 || rd.y<.035) return bg;
+float h = max(.01,rd.y);
+float a = max(1.18,.25/h);
+float b = min(4.75,1.64/h);
+if (b<=a) return bg;
+float stepD = (b-a)/28.;
+float march=a+.45*stepD;
+vec4 sum=vec4(0.);
+vec3 sun=vec3(-.77,.20,.45);
+for (int i=0;i<28;i++) {
+vec3 p=rd*march+vec3(.084*sin(t*.022),.021*smoothstep(0.,18.,t),.074*sin(t*.016));
+float mass=skyBank(p);
+if(mass>.0) {
+float ao=skyBank(p+sun*.18);
+float lit = clamp(.39+3.4*(mass-ao)+.48*(p.y-.61),.0,1.);
+float transmission = exp(-3.*max(0.,ao));
+vec3 shade=mix(vec3(.193,.239,.265),vec3(.325,.332,.288),warm);
+vec3 rim=mix(vec3(.614,.676,.640),vec3(1.03,.929,.664),warm);
+vec3 cloud=mix(shade,rim,lit*(.32+.68*transmission));
+cloud+=vec3(.14,.14,.115)*transmission*(1.-smoothstep(.012,.145,mass));
+float fog=1.-exp(-mass*stepD*16.5);
+sum+=vec4(cloud,1.)*fog*(1.-sum.a);
+if(sum.a>.975)break;
+}
+march+=stepD;
+}
+return mix(bg,sum.rgb+bg*(1.-sum.a),.93*smoothstep(.015,.13,h));
+}
+vec3 sky(vec3 rd, float t) {
+float h = max(rd.y, 0.0);
+vec2 front = normalize(track(t));
+vec2 right = vec2(front.y, -front.x);
+float fw = dot(rd.xz, front);
+float side = dot(rd.xz, right);
+vec3 sunlight = normalize(vec3(-0.72,0.082,0.82));
+float sunward = clamp(dot(rd, sunlight),0.0,1.0);
+float warm = pow(sunward,4.0);
+float horizon = exp(-h*4.6);
+vec3 upper = mix(vec3(.210,.264,.291),vec3(.470,.496,.430),warm);
+vec3 lower = mix(vec3(.424,.458,.452),vec3(.948,.843,.586),warm);
+vec3 col = mix(upper,lower,horizon);
+col += vec3(.123,.108,.058)*pow(sunward,48.0)*exp(-h*2.7);
+vec2 deck = rd.xz/(0.17+h)*1.9+vec2(-t*.003,t*.001);
+float big = n3(vec3(deck*0.61,3.7));
+float billows = fb(vec3(deck.x*2.1,deck.y*3.4,1.8+big*2.5));
+float relief = fb(vec3(deck.x*2.1-.061,deck.y*3.4+.105,1.8+big*2.5));
+float solid = smoothstep(.19,.80,big*.54+billows*.46+h*.38-warm*.22);
+vec3 roof = mix(vec3(.142,.175,.183),vec3(.432,.458,.447),billows);
+roof+= vec3(.30,.29,.24)*(relief-billows) + warm*vec3(.090,.078,.044);
+col = mix(col,roof,solid*.95*smoothstep(.013,.25,h));
+if (fw > .18) {
+vec2 p = vec2(side,h)/fw;
+float scale = 950./max(length(track(t)),400.);
+p/=scale;
+vec3 churn = vec3(p*vec2(2.45,4.6),27.0+t*.0027);
+float macro = n3(churn);
+vec2 distortion=vec2(macro-.5,n3(churn+vec3(4.3,-5.7,.7))-.5);
+vec2 swirl=p+distortion*vec2(.16,.068);
+float q=fb(vec3(swirl*vec2(7.2,14.),5.3+t*.010));
+float ridges=n3(vec3(swirl*vec2(20.,34.),15.+q*2.3));
+float grain= n3(vec3(swirl*vec2(43.,82.),4.+q*3.+t*.007));
+float rag = (macro-.5)*.040 + (q-.5)*.065
++ (ridges-.5)*.012+(grain-.5)*.006;
+float warmSide = .15+.75*(1.0-smoothstep(-1.00,.65,p.x));
+float wing = p.x + .08 + .18*p.y;
+float off = p.x+.025+(macro-.5)*.14;
+float collar = .39+.245*(1.-exp(-wing*wing*2.7))+.058*p.x;
+float drop = exp(-pow(abs(off)/.31,2.7));
+float deep = collar - .102*drop;
+float deckRag = rag*(.7+min(abs(p.x),1.0));
+float arc = p.y - (deep+deckRag+.009*(1.-smoothstep(0.,14.,t)));
+if(arc<.031 || fw<.44)col=skyRainDeck(col,rd,t,warm);
+float curtain=(1.-smoothstep(.29,.63,p.y))*smoothstep(.22,.73,fw);
+float trailing = smoothstep(-.17,.30,p.x+.12*(macro-.5));
+float shaftBody = smoothstep(.08,.53,p.x+.036*p.y+.09*(macro-.5));
+float shear=.17*p.y+.045*p.y*sin(4.8*p.x+.043*t)+.013*(macro-.5)+.009*(q-.5);
+float rainX=p.x-shear;
+float shafts = fb(vec3(rainX*7.8,p.y*2.1,9.+t*.008));
+float finePhase=(rainX-.095*p.y)*69.;
+float threads=mix(n3(vec3(finePhase,p.y*3.2,8.2+t*.018)),.5,
+smoothstep(.25,1.0,fwidth(finePhase)));
+float narrowShaft = .6*n3(vec3((rainX-.12*p.y)*16.,p.y*2.2,3.4))
++.4*n3(vec3((rainX-.12*p.y)*34.,p.y*2.1,7.5));
+float stalk=rainX-.11*p.y;
+float ribbon = .16+.84*exp(-skySquare((stalk-.46-.029*(macro-.5))/.155));
+float streak=trailing*curtain*ribbon*(narrowShaft-.48+.40*(threads-.5));
+float rain = curtain*trailing*(.28*shaftBody+
+.78*smoothstep(.18,.72,shafts*.84+threads*.16+.09*p.x));
+vec3 rainCol = mix(vec3(.230,.268,.292),vec3(.389,.432,.430),shafts);
+col = mix(col,rainCol,rain*.86);
+col += vec3(.107,.119,.118)*streak*(.74+.26*smoothstep(0.,12.,t));
+float edgeMask=smoothstep(-.014,.024,arc);
+float frontMask=smoothstep(.18,.44,fw);
+float rootShade = .14+.58*smoothstep(.06,.65,abs(wing));
+float crease=p.y-collar-deckRag+(q-.5)*.070+.014*sin(p.x*7.+q*4.);
+vec2 rollP=vec2(swirl.x*4.8, (p.y-deep*.64)*12.5)+distortion.yx*.95;
+float churnA=fb(vec3(rollP+q*.46,2.5+t*.009));
+float churnB=fb(vec3(rollP+q*.46+vec2(.19,-.21),2.5+t*.009));
+float volume=churnA-churnB;
+vec3 fibers=vec3(rollP*vec2(3.95,5.1)+vec2(churnA*4.5,2.9*q),8.72+t*.025);
+float fiberA=n3(fibers);
+float fiberB=n3(fibers+vec3(-.23,.31,0.));
+float wispLight=(fiberA-fiberB)*.090+.056*(fiberA-.50);
+float cloudEdge=smoothstep(-.065,.058,crease);
+float wallEdge = exp(-skySquare((p.y-collar+.016-deckRag)/.038)) * drop;
+float smallRoll=exp(-skySquare((crease-.021)/.030));
+float litRoll=exp(-skySquare((crease-.115)/.048));
+float nextRoll=exp(-skySquare((crease-.227)/.066));
+float deepRoll=exp(-skySquare((crease-.190)/.032));
+vec3 under=mix(vec3(.142,.169,.177),vec3(.309,.332,.320),rootShade);
+float modeling=(q-.5)*.20+(ridges-.5)*.043+(grain-.5)*.025+(macro-.5)*.145
++ .30*volume + .19*(churnA-.5) + wispLight;
+under+=vec3(.089,.091,.079)*wallEdge*(.35+.65*warmSide);
+under+=vec3(.105,.102,.084)*smoothstep(.25,.80,churnA)*cloudEdge;
+under+=vec3(.97,1.,.94)*modeling;
+under += vec3(.151,.147,.122)*smallRoll*(.20+.8*warmSide);
+under += vec3(.102,.096,.081)*litRoll*warmSide;
+under += vec3(.064,.069,.065)*nextRoll;
+under -= vec3(.042,.040,.033)*deepRoll;
+float shelf=collar+.230+.055*sin(.9+p.x*2.4)+(macro-.5)*.11;
+float sheen=exp(-skySquare((p.y-shelf-deckRag)/.055));
+under+=vec3(.117,.118,.104)*sheen*(.32+.8*warmSide);
+under=mix(under,roof+.01,smoothstep(.48,.96,arc)*.60);
+if(arc>-.018 && arc<.98)under=mix(skyWall(under,p,t,warmSide),under,smoothstep(.65,.98,arc));
+col=mix(col,under,edgeMask*frontMask);
+float fil = (q*.70+ridges*.30-.46)*.069;
+float scud = smoothstep(-.028,.014,arc+fil)*(.25+q*.35);
+col=mix(col,under*.89,scud*(1.-edgeMask)*frontMask);
+}
+else col=skyRainDeck(col,rd,t,warm);
+return max(vec3(.015),col);
+}
+void main(){
+vec3 rd=normalize(fw+(rt*screen.x*aspect+up*screen.y)*lens);
+vec3 cloud=rd.y>-.018?sky(rd,t):vec3(.43,.46,.42);
+float overcast=smoothstep(0.,20.,t)*smoothstep(.025,.47,rd.y);
+cloud*=mix(vec3(1.),vec3(.84,.885,.905),overcast);
+pixel=vec4(cloud,1.);
+}`,'rt up fw lens aspect t cells');
+const surface=pass(`
+uniform sampler2D skyMap;
+uniform vec3 cacheRight,cacheUp,cacheForward;
+uniform vec2 cacheScale;
+float roadX(float z) {
+return 0.16*z + 0.65*sin(z*0.044) + 0.22*sin(z*0.138);
+}
+float soilNoise(vec2 p, float footprint) {
+if (footprint >= 2.3) return 0.5;
+p = mat2(0.857,0.515,-0.515,0.857) * p;
+return mix(n3(vec3(p,18.7+dot(p,vec2(.31,-.47)))),.5,smoothstep(.40,1.85,footprint));
+}
+float soilFootprint(vec2 dx, vec2 dy) {
+return sqrt(max(dot(dx,dx),dot(dy,dy)));
+}
+vec3 wheatHeads(vec3 color,vec3 ro,vec3 rd,float t,float guide,float angularPixel,float sunward) {
+if(guide<22. || guide>3000.) return color;
+vec2 dir=normalize(rd.xz);
+float angular=atan(dir.x,abs(dir.y)<.000001?.000001:dir.y);
+float baseRing=floor(log(max(guide,1.))/log(1.21));
+vec3 grain=color*(1.055+.042*sunward)+vec3(.010,.009,.004);
+float broadShape=n3(vec3(dir*9.7,4.17));
+float crossShape=n3(vec3(dir*27.4,17.81));
+for(int i=3;i>=0;i--) {
+float radius=exp((baseRing+float(i))*log(1.21));
+vec2 section=dir*radius;
+float clusterBed=n3(vec3(section*.021+vec2(2.74,5.49),baseRing+float(i)+11.6));
+radius*=1.+.104*(clusterBed-.5)+.11*(broadShape-.5)+.064*(crossShape-.5);
+float dist=radius-dot(ro.xz,dir);
+float y=ro.y+dist*rd.y/max(.05,length(rd.xz));
+float px=max(.02,angularPixel*radius);
+if(y<.53-px || y>1.13+px) continue;
+vec2 p=ro.xz+dir*dist;
+float verge=abs(p.x-roadX(p.y));
+if(verge<3.40) continue;
+float patchTone=n3(vec3(p*.24,23.7));
+float phase=dot(p,vec2(.31,.125))-t*1.47;
+float gust=smoothstep(-.70,.88,sin(phase)+.43*sin(dot(p,vec2(.151,-.21))-.83*t));
+float count=floor(6.2831853*radius/.285);
+float k=(angular/6.2831853+.5)*count;
+float id=floor(k);
+float seed=n3(vec3(mod(id,61.),floor(id/61.),baseRing+float(i)));
+float top=.82+.19*seed+.14*(patchTone-.5)+.14*(clusterBed-.5)-.082*gust;
+float bend=(.12+.45*gust)*(y-.59);
+float side=fract(k)-.18-.57*seed-bend;
+float crown=1.-smoothstep(.035,.27+px/.285,abs(side));
+float stalk=mix(.32+.68*crown,.63,smoothstep(.09,.31,px));
+float cover=(1.-smoothstep(top-.059-px*.45,top+.014+px*.45,y))*
+smoothstep(.53-px*.25,.72+px*.25,y);
+float light=.87+.15*patchTone+.09*seed+.062*gust;
+float edge=smoothstep(3.40,3.83,verge);
+float alpha=.56*stalk*cover*edge*smoothstep(22.,48.,guide)*(1.-smoothstep(.42,1.28,px));
+color=mix(color,grain*light,alpha);
+}
+return color;
+}
+vec3 land(vec3 ro, vec3 rd, float t, vec3 skyColor) {
+float dist = min(12000.0, -ro.y/min(-0.0001, rd.y));
+vec2 p = ro.xz + rd.xz*dist;
+float lateral = p.x - roadX(p.y);
+float crossRoad = abs(lateral);
+vec2 dx=dFdx(p), dy=dFdy(p);
+float width=soilFootprint(dx,dy);
+vec2 bedScale=vec2(.30,.105);
+float base=soilNoise(p*bedScale,soilFootprint(dx*bedScale,dy*bedScale));
+vec2 clumpScale=vec2(2.15,.84);
+float clumps=soilNoise(p*clumpScale+vec2(2.4*base,-1.1*base),soilFootprint(dx*clumpScale,dy*clumpScale));
+float fine=soilNoise(p*13.0,width*13.0);
+float field=smoothstep(3.16+0.17*base,3.72+0.2*clumps,crossRoad);
+vec2 rutDx=vec2(dFdx(lateral),dx.y), rutDy=vec2(dFdy(lateral),dy.y);
+float washCoordinate=lateral+.13*base+.18*(clumps-.5);
+vec2 washDx=vec2(dFdx(washCoordinate)*3.3,dx.y*.79);
+vec2 washDy=vec2(dFdy(washCoordinate)*3.3,dy.y*.79);
+float crownDist=min(12000.,(.84-ro.y)/min(-.0001,rd.y));
+vec2 canopy=ro.xz+rd.xz*crownDist;
+vec2 capDx=dFdx(canopy),capDy=dFdy(canopy);
+float capWidth=soilFootprint(capDx,capDy);
+float windPhase=dot(canopy,vec2(.31,.125))-1.47*t;
+float crossPhase=dot(canopy,vec2(.151,-.21))-.83*t;
+float oscillation=sin(windPhase)*exp(-.20*min(40.,fwidth(windPhase)))
++.43*sin(crossPhase)*exp(-.20*min(40.,fwidth(crossPhase)));
+float gust=smoothstep(-.70,.88,oscillation);
+float cropEdge=abs(canopy.x-roadX(canopy.y));
+float capMask=smoothstep(3.44,3.84,cropEdge);
+float angularPixel=max(.00001,lens*max(fwidth(screen.x)*aspect,fwidth(screen.y)));
+float furrow=canopy.x-.16*canopy.y;
+float rowWidth=fwidth(furrow);
+vec2 parcelCell=vec2(p.x*.0051,(p.y+p.x*.14)*.0076)+4.;
+float parcelWidth=soilFootprint(dFdx(parcelCell),dFdy(parcelCell));
+float sunward=smoothstep(-0.2,0.9,-0.87*rd.x+0.15*rd.z);
+vec3 c=vec3(0.0);
+if (field < 1.0) {
+float grit = soilNoise(p*57.0,width*57.0);
+float ruts = abs(crossRoad - 0.91 - 0.04*sin(p.y*0.7) - 0.05*sin(p.y*1.17));
+float rut = 1.0 - smoothstep(0.12, 0.38, ruts + 0.12*(clumps-0.5));
+float bankStrength = soilNoise(vec2(lateral*2.2,p.y*0.35)+13.0,soilFootprint(rutDx*vec2(2.2,0.35),rutDy*vec2(2.2,0.35)));
+float trackBank = (1.0-smoothstep(0.035,0.16,abs(ruts-0.30)))*(0.011+0.035*bankStrength);
+float pack = soilNoise(vec2(lateral*4.4+clumps*.4,p.y*.66),soilFootprint(rutDx*vec2(4.4,.66),rutDy*vec2(4.4,.66)));
+vec3 mud = vec3(0.345,0.286,0.213) * (0.57 + 0.44*base + 0.34*clumps + 0.20*fine + 0.14*grit);
+mud *= 1.0 - rut*(0.03+0.22*pack);
+mud += vec3(0.7,0.62,0.46)*(trackBank+0.145*(fine-0.5)+0.15*(grit-0.48));
+if (dist < 34.0 && crossRoad < 3.0) {
+vec2 stones = p * 6.8;
+vec2 cell = floor(stones);
+float s0 = n3(vec3(cell,32.));
+vec2 q = fract(stones) - vec2(0.17+0.68*s0,0.16+0.68*n3(vec3(cell,39.)));
+q.x *= 0.70+0.23*s0;
+float rock = 0.047+0.10*s0*s0;
+float fw = max(0.021,soilFootprint(dx*vec2(0.70+0.23*s0,1.0),dy*vec2(0.70+0.23*s0,1.0))*6.8);
+float face = (1.-smoothstep(rock-fw*0.4,rock+fw*0.6,length(q)));
+float shadow = 1.-smoothstep(rock*0.7,rock+fw,length(q-vec2(0.025,-0.023)));
+float fade = (1.-smoothstep(.19,.68,fw))*(1.-smoothstep(16.,34.,dist))*(1.-rut*.53);
+mud *= 1.0-0.21*fade*shadow;
+mud += fade*face*vec3(0.108,0.096,0.072)*(0.45+0.7*s0);
+}
+float slick = smoothstep(0.57,0.85,base*0.45+pack*0.4+clumps*0.15)*rut;
+mud = mix(mud, vec3(0.41,0.405,0.328), slick*0.47);
+float dustyWeeds = (1.0 - smoothstep(0.0,0.52,abs(lateral + 0.13*sin(p.y*0.8)))) *
+smoothstep(0.47,0.79,clumps*0.7 + base*0.30);
+mud = mix(mud,vec3(0.265,0.264,0.147)*(0.72+0.65*fine),0.58*dustyWeeds);
+float wash = soilNoise(vec2(washCoordinate*3.3,p.y*.79),soilFootprint(washDx,washDy));
+float aggregate = soilNoise(p*5.1 + 8.73,width*5.1);
+float shoulder = smoothstep(1.2,2.7,crossRoad);
+vec2 granules=vec2(29.*lateral+1.6*clumps,3.3*p.y+.73*base);
+float grainSize=soilFootprint(rutDx*vec2(29.,3.3),rutDy*vec2(29.,3.3));
+float gravel=soilNoise(granules,grainSize);
+mud+=vec3(.087,.078,.064)*(gravel-.5)*(.72+.28*shoulder);
+float erosion = smoothstep(0.41,0.69,aggregate*.60+wash*.40);
+mud *= 0.90 + 0.16*aggregate + (erosion-0.43)*(.08+.10*shoulder);
+float narrowGrass = smoothstep(0.47,0.78,0.55*clumps+0.45*bankStrength);
+float vergeBlend = 0.40+0.71*narrowGrass;
+float edge = 2.51 + 0.63*(clumps-0.5) + 0.61*(base-0.5)+0.15*(aggregate-0.5);
+vec3 verge = mix(vec3(0.134,0.135,0.078),vec3(0.36,0.319,0.157),
+clamp(clumps*0.66+fine*0.36+base*0.16,0.0,1.0));
+c = mix(mud,verge,smoothstep(edge-0.25,edge+0.20,crossRoad)*min(1.,vergeBlend+smoothstep(edge,edge+0.29,crossRoad)));
+}
+float stand=max(field,capMask);
+if (stand > 0.0) {
+float broad=soilNoise(canopy*.011+vec2(-.017*t,.004*t),capWidth*.011);
+mat2 swathMap=mat2(.066,.012,-.026,.103);
+float swath=soilNoise(swathMap*canopy+vec2(-.145*t,.024*t),
+soilFootprint(swathMap*capDx,swathMap*capDy));
+mat2 tillerMap=mat2(1.16,-.082,-.216,.29);
+float tillers=soilNoise(tillerMap*canopy+vec2(.59*gust+1.1*swath,-.18*gust),
+soilFootprint(tillerMap*capDx,tillerMap*capDy));
+float lodging=soilNoise(canopy*.0028+vec2(19.3,-3.7),capWidth*.0028);
+float rowPhase=19.4*furrow+2.1*broad+.83*swath;
+float rows=sin(rowPhase)*(1.-smoothstep(.07,.32,rowWidth));
+float seedTint=clamp(.15+.24*broad+.28*swath+.18*tillers+.21*gust+.075*rows,0.,1.);
+vec3 heads=mix(vec3(.257,.238,.150),vec3(.555,.469,.287),seedTint);
+heads*=.82+.17*sunward+.14*lodging;
+heads=wheatHeads(heads,ro,rd,t,crownDist,angularPixel,sunward);
+c=mix(c,heads,stand);
+}
+float distant = smoothstep(130.0,480.0,dist);
+if (distant > 0.0) {
+float parcel=soilNoise(parcelCell,parcelWidth);
+c *= 1.0+distant*(parcel-.5)*.13;
+}
+vec3 haze = mix(vec3(0.285,0.301,0.267),vec3(0.518,0.493,0.36),sunward);
+float extinction = 1.0-exp(-dist*(0.0017+0.0004*(1.0-sunward)));
+float cropExtinction=.72*(1.-exp(-crownDist*(.00113+.00027*(1.-sunward))));
+extinction=mix(extinction,cropExtinction,stand);
+if (dist<125. && crossRoad<12.) {
+vec2 nearAir=ro.xz+rd.xz*((.32-ro.y)/rd.y);
+float push=sin(dot(nearAir,vec2(.31,.125))-1.47*t)
++.43*sin(dot(nearAir,vec2(.151,-.21))-.83*t);
+float dust=n3(vec3(nearAir*vec2(.23,.75)-vec2(t*.93,t*.20),.22*t));
+float lane=roadX(nearAir.y);
+float source=1.-smoothstep(1.5,6.5,abs(nearAir.x-lane-1.8));
+float stream=smoothstep(.33,.76,dust)*smoothstep(.42,1.23,push);
+float fineDust=n3(vec3(nearAir*vec2(.81,2.6)-vec2(2.7*t,t*.20),dust));
+float veil=source*stream*(.045+.19*fineDust)*(1.-smoothstep(48.,125.,dist));
+c=mix(c,vec3(.57,.51,.374),veil);
+}
+return mix(c,haze,extinction*0.86);
+}
+float farmRect(vec2 p,vec2 hw,vec2 pixel) {
+vec2 a = min(clamp((hw+0.5*pixel-abs(p))/pixel,0.0,1.0), min(vec2(1.0),2.0*hw/pixel));
+return a.x*a.y;
+}
+vec4 skyline(vec3 ro,vec3 rd,float t) {
+vec2 raySlope=rd.xy/max(abs(rd.z),0.12);
+vec2 slopeWidth=fwidth(raySlope);
+float horizonWidth=max(fwidth(rd.y),0.00009);
+if(rd.y>0.58 || rd.y< -0.55) return vec4(0.0);
+vec4 c = vec4(0.0);
+float sunward = smoothstep(-0.2,0.9,-0.87*rd.x+0.15*rd.z);
+if(rd.y > -0.0052 && rd.y < 0.019+horizonWidth) {
+vec2 horizon = normalize(rd.xz);
+float islands = n3(vec3(horizon*10.3,2.13));
+float crowns = n3(vec3(horizon*137.,13.));
+float twigs = n3(vec3(horizon*710.,0.9));
+float belt = smoothstep(0.36,0.69,islands);
+float forks = n3(vec3(horizon*326.,8.0));
+float fineTwigs = n3(vec3(horizon*1362.,6.2));
+float height = 0.0006 + 0.0011*islands + belt*
+(0.0037 + 0.0064*crowns + 0.0025*forks + twigs*0.0019+fineTwigs*0.0009);
+float px = horizonWidth;
+float a = (1.0-smoothstep(height-px*0.65,height+px*0.65,rd.y)) *
+smoothstep((.78-ro.y)/(950.+650.*islands)+.00050*(twigs-.5)-.00024-.52*px,
+(.92-ro.y)/(950.+650.*islands)+.00050*(twigs-.5)+.00024+.52*px,rd.y);
+vec3 leaves = mix(vec3(0.164,0.188,0.167),vec3(0.313,0.32,0.244), sunward)
+*(0.85+crowns*0.15+twigs*0.055+0.10*clamp(rd.y*125.0,0.0,1.0));
+vec3 canopy=vec3(horizon*264.+vec2(56.,-70.)*rd.y,rd.y*325.);
+float foliage=n3(canopy);
+leaves*=1.+.26*(foliage-.5)*(1.-smoothstep(.0015,.0035,horizonWidth));
+float fringe = smoothstep(height-0.002,height,rd.y);
+a *= 1.0-fringe*0.48*smoothstep(0.49,0.76,fineTwigs);
+c = vec4(leaves*a,a);
+}
+if(rd.z>0.2 && rd.x<0.0 && abs(rd.y)<0.07) {
+vec2 q = ro.xy + raySlope*(292.0-ro.z);
+vec2 px = max(slopeWidth*(292.0-ro.z),vec2(0.015));
+if (q.x > -132.0 && q.x < -99.0) {
+for (int i=0;i<2;i++) {
+float k=float(i);
+vec2 tree=(q-vec2(-116.0-8.1*k,0.0))/(1.0-0.33*k);
+float bark=farmRect(tree-vec2(0.14+0.075*tree.y,2.8),vec2(0.24,2.84),px);
+float forks=farmRect(vec2(abs(tree.x-0.45)*0.97-(tree.y-3.05)*0.56,
+tree.y-4.65),vec2(0.14,1.55),px);
+vec2 crown=(tree-vec2(0.25,7.0))/vec2(4.3,3.3);
+float lobes=n3(vec3(tree*0.47,47.));
+float leaves=n3(vec3(tree*2.1,12.));
+float west=1.0-length((crown-vec2(-0.42,-0.12))/vec2(0.70,0.74));
+float leader=1.0-length((crown-vec2(0.09,0.43))/vec2(0.57,0.79));
+float east=1.0-length((crown-vec2(0.57,0.0))/vec2(0.64,0.70));
+float mass=max(max(west,east),leader)+0.65*(lobes-0.5)+0.34*(leaves-0.5);
+float a=smoothstep(-0.11,0.10,mass)*(0.67+0.32*smoothstep(0.,0.43,mass));
+float wood=max(bark,forks);
+vec3 foliage=mix(vec3(0.18,0.19,0.145),vec3(0.29,0.29,0.20),
+clamp(lobes*.5+leaves*.28-crown.x*.16,0.,1.));
+c=vec4(vec3(0.19,0.185,0.145)*wood,wood)+c*(1.-wood);
+c=vec4(foliage*a,a)+c*(1.-a);
+}
+}
+if (q.x > -104.0-px.x && q.x < -74.0+px.x && q.y > -px.y && q.y < 8.2+px.y) {
+vec2 b = q-vec2(-79.0,0.0);
+float bin = farmRect(b-vec2(0.0,3.1),vec2(3.9,3.1),px);
+float top = 6.2 + 1.85*max(0.0,1.0-abs(b.x)/3.95);
+float cap = farmRect(b-vec2(0.0,(6.1+top)*0.5),vec2(3.95,(top-6.1)*0.5),px);
+float body = max(bin,cap);
+vec2 shed = q-vec2(-96.0,0.);
+float gable = max(0.,1.-abs(shed.x+3.8)/3.6);
+float roof = 4.0+max(1.56*gable, clamp((shed.x+2.8)/2.3,0.,1.)*(1.33-0.072*max(shed.x,0.)));
+float barn = farmRect(shed-vec2(0.,roof*0.5),vec2(7.4,roof*0.5),px);
+float mask = max(body,barn);
+vec3 metal = mix(vec3(0.235,0.251,0.224),vec3(0.371,0.374,0.314),(1.0-smoothstep(-4.,4.,b.x)));
+float binRibs = sin(b.y*13.)*exp(-min(10.,px.y*10.));
+metal *= 0.97+0.045*binRibs+0.095*cap;
+float door = farmRect(shed-vec2(-3.8,1.75),vec2(2.1,1.75),px);
+float eave = smoothstep(4.15-px.y*0.5,4.3+px.y*0.5,shed.y);
+vec3 siding = mix(vec3(0.256,0.24,0.18),vec3(0.168,0.177,0.149),door);
+siding *= mix(1.09,0.87,smoothstep(-0.6,0.,shed.x));
+vec3 roofSteel = mix(vec3(0.278,0.262,0.214),vec3(0.310,0.314,0.269),smoothstep(-1.,-0.1,shed.x));
+vec3 building = mix(mix(siding,roofSteel,eave),metal,body);
+c = vec4(building*mask,mask) + c*(1.0-mask);
+}
+}
+float slope = 0.16;
+float denom = rd.x - rd.z*slope;
+vec3 rayDx=dFdx(rd), rayDy=dFdy(rd);
+if(denom>0.001 && rd.y>0.0) {
+for(int j=0;j<2;j++) {
+float off = (j==0 ? -0.86 : 0.86)+0.063;
+float d=(5.1+off+ro.z*slope-ro.x)/denom;
+if(d>0.1 && d<470.0) {
+vec3 p = ro+rd*d;
+float f = fract((p.z-18.0)/43.0);
+float y = 8.63-0.91*4.0*f*(1.0-f);
+float delta = p.y-y;
+vec2 planeDx=d*(rayDx.yz-rd.yz*(rayDx.x-slope*rayDx.z)/denom);
+vec2 planeDy=d*(rayDy.yz-rd.yz*(rayDy.x-slope*rayDy.z)/denom);
+float lineSlope=(0.91*4.0/43.0)*(2.0*f-1.0);
+float px=max(abs(planeDx.x-lineSlope*planeDx.y)+abs(planeDy.x-lineSlope*planeDy.y),0.006);
+float a = clamp((0.011+0.45*px-abs(delta))/px,0.,1.) *
+min(1.0,0.042/px)*(1.0-smoothstep(175.0,450.0,d))*0.81;
+c = vec4(vec3(0.117,0.133,0.115)*a,a)+c*(1.0-a);
+}
+}
+}
+if (abs(rd.z)>0.13) {
+float direction=sign(rd.z);
+float first=(rd.z>0.0 ? 18.0-ro.z : 25.0+ro.z);
+float last=first+387.0;
+vec2 origin=vec2(ro.x-5.1-slope*ro.z,ro.y);
+vec2 advance=raySlope-vec2(direction*slope,0.0);
+vec2 pad=max(slopeWidth*last,vec2(0.008));
+vec2 lo=vec2(-1.59,0.0)-pad;
+vec2 hi=vec2(1.59,9.0)+pad;
+vec2 invAdvance=vec2(
+(advance.x<0.0?-1.0:1.0)/max(abs(advance.x),1e-8),
+(advance.y<0.0?-1.0:1.0)/max(abs(advance.y),1e-8));
+vec2 t0=(lo-origin)*invAdvance, t1=(hi-origin)*invAdvance;
+vec2 nearEdge=min(t0,t1), farEdge=max(t0,t1);
+float nearZ=max(first,max(nearEdge.x,nearEdge.y));
+float farZ=min(last,min(farEdge.x,farEdge.y));
+if (nearZ>farZ) return c;
+int start=int(ceil((nearZ-first)/43.0));
+int stop=int(floor((farZ-first)/43.0));
+for (int i=start; i<=stop; i++) {
+float travel=first+43.0*float(i);
+float z=ro.z+travel*direction;
+float d=travel/abs(rd.z);
+vec2 p=origin+advance*travel;
+vec2 px=max(slopeWidth*travel,vec2(0.008));
+if(abs(p.x)>1.59+px.x || p.y< -px.y || p.y>9.0+px.y) continue;
+p.x -= 0.0073*p.y;
+float shaft=farmRect(p-vec2(0.,4.44),vec2(0.116-0.0036*p.y,4.44),px);
+float arm=farmRect(p-vec2(0.,8.34),vec2(1.09,0.072),px);
+float ix=abs(p.x)-0.86;
+float capProfile=1.0-smoothstep(0.05,0.075+px.x*0.5,abs(ix));
+float pin=farmRect(vec2(ix,p.y-8.43),vec2(0.032,0.080),px);
+float glass=farmRect(vec2(ix,p.y-8.55),vec2(0.083,0.068+0.035*capProfile),px);
+float ins=max(pin,glass);
+float brace=farmRect(vec2(p.x,p.y-7.75-abs(p.x)*0.72),vec2(0.83,0.035),px);
+float a = max(max(shaft,arm),max(ins,brace));
+vec3 wood=mix(vec3(0.106,0.101,0.074),vec3(0.284,0.269,0.198),(1.0-smoothstep(-0.13,0.08,p.x)));
+wood *= 0.84+0.29*n3(vec3(p.x*36.,p.y*0.82,z));
+float reflection = (1.-smoothstep(-0.06,0.08,ix));
+wood=mix(wood,mix(vec3(0.122,0.163,0.141),vec3(0.365,0.377,0.293),reflection),glass);
+wood+=vec3(0.056,0.052,0.037)*arm*(smoothstep(8.34,8.41,p.y));
+wood=mix(wood,vec3(0.293,0.304,0.254),1.0-exp(-d*0.002));
+c = vec4(wood*a,a)+c*(1.0-a);
+}
+}
+return c;
+}
+vec2 vortexBend(float h, float t) {
+h=clamp(h,0.,1.);
+float lean=1.-h;
+return vec2(-42.*lean + 32.*sin(6.1*h+.2*sin(t*.13))*lean
++ 4.*sin(.27*t+4.*h)*lean,
+6.*sin(5.*h-.15*t)*lean);
+}
+float vortexRadius(float h) {
+h=clamp(h,0.,1.16);
+float root=sqrt(h), h2=h*h, h4=h2*h2;
+return 6.+17.*root+11.*h+64.*h2*h*root*sqrt(root)+16.*h4*h4;
+}
+float debrisSpecks(vec3 point, vec2 footPos, float t, float size, float footprint) {
+vec2 rel=(point.xz-footPos)/size;
+float y=point.y/size;
+float phase=atan(rel.y,rel.x)*.15915494-.04*t+.00073*y;
+vec2 sheet=vec2(phase*19.,(y-6.*t)/10.);
+vec2 id=floor(sheet);
+id.x=mod(id.x,19.);
+vec3 seed=fract(sin(dot(id,vec2(29.47,107.383))+vec3(.19,1.71,4.77))*2153.73);
+vec2 delta=(fract(sheet)-(.15+.70*seed.xy))*vec2(6.283*length(rel)/19.,10.)*size;
+float radial=.073+.18*seed.z;
+float area=radial*radial+.30*footprint*footprint;
+delta.x-=delta.y*(seed.y-.5)*1.2;
+delta.y*=1.28;
+float heightFade=smoothstep(2.,10.,y)*(1.-smoothstep(22.+11.*seed.y,52.,y));
+float sparse=smoothstep(.46,.87,seed.x)*smoothstep(.13,.80,radial/max(footprint,.01));
+return .55*sparse*heightFade*exp(-dot(delta,delta)/area)*radial*radial/area;
+}
+vec4 tornadoBody(vec3 ro, vec3 rd, float t) {
+float rayFootprint=max(length(dFdx(rd)),length(dFdy(rd)));
+vec2 origin=track(t);
+vec2 ray=rd.xz;
+float rr=dot(ray,ray);
+if(rr<.0001) return vec4(0.);
+float ca=dot(origin-ro.xz,ray)/rr;
+if(ca<0.) return vec4(0.);
+float planeY=ro.y+rd.y*ca;
+if(planeY < -25. || planeY>470.) return vec4(0.);
+vec2 bend=vortexBend(planeY/300.,t);
+vec2 rel=ro.xz-origin-bend;
+float closest=-dot(ray,rel)/rr;
+float offset2=dot(rel+closest*ray,rel+closest*ray);
+float foot=115.*(1.-smoothstep(0.,9.,t));
+float impact=.16+.84*smoothstep(3.,11.5,t);
+float dustSize=.42+.58*impact;
+vec2 footPos=origin+vortexBend(0.,t);
+float burstTime=max(t-4.,0.)*.105+.085*sin(.24*t);
+float burst=fract(burstTime), burstID=floor(burstTime);
+float burstSeed=fract(sin(7.39+burstID*91.7)*1371.57);
+float burstEnvelope=smoothstep(.04,.29,burst)*(1.-smoothstep(.67,1.,burst));
+float bearing=(burstSeed>.47?2.74:.19)+(burstSeed-.5)*.78+.79*burst;
+float travel=burst*(2.-burst);
+vec2 outbreak=vec2(cos(bearing),sin(bearing))*(5.+(50.+23.*burstSeed)*travel);
+vec3 burstScale=1./vec3(7.+22.*burst,8.+14.*burst,6.+13.*burst);
+float slope=abs(rd.y)*inversesqrt(rr);
+float hMax=(planeY+210.*slope-foot)/(300.-foot);
+float farRad=min(228.,vortexRadius(hMax)*1.43+10.);
+hMax=(planeY+farRad*slope-foot)/(300.-foot);
+float bound=min(228.,vortexRadius(hMax)*1.43+8.);
+float nearV=1.e6,farV=-1.;
+float chord2=bound*bound-offset2;
+if(chord2>0. && planeY+slope*bound>foot-7.) {
+float halfSpan=sqrt(chord2/rr);
+nearV=closest-halfSpan;
+farV=closest+halfSpan;
+}
+if(planeY<103.*dustSize) {
+vec2 invShape=1./(vec2(112.,63.)*dustSize);
+vec2 dr=ray*invShape, delta=(ro.xz-footPos-vec2(17.,1.)*dustSize)*invShape;
+float dd=dot(dr,dr), mid=-dot(dr,delta)/dd;
+vec2 midOff=delta+mid*dr;
+float d=1.-dot(midOff,midOff);
+if(d>0.) {
+float width=sqrt(d/dd);
+nearV=min(nearV,mid-width);
+farV=max(farV,mid+width);
+}
+}
+nearV=max(0.,nearV);
+if(abs(rd.y)>.00001) {
+float y0=(-.3-ro.y)/rd.y, y1=(343.-ro.y)/rd.y;
+nearV=max(nearV,min(y0,y1));
+farV=min(farV,max(y0,y1));
+}
+if(farV<=nearV) return vec4(0.);
+float detail=1.-smoothstep(.135,.31,lens);
+int steps=int(clamp(ceil((farV-nearV)/(lens<.22?3.8:5.3)),9.,lens<.22?32.:25.));
+float stepSize=(farV-nearV)/float(steps);
+float jitter=fract(dot(floor(gl_FragCoord.xy),vec2(.75488,.56984)));
+float s=nearV+stepSize*(.47+.06*jitter);
+vec4 sum=vec4(0.);
+vec2 condMoment=vec2(0.);
+float totalDepth=0.;
+for(int i=0;i<steps;i++) {
+vec3 p=ro+s*rd;
+float h=p.y/300.;
+vec2 v=p.xz-origin-vortexBend(h,t);
+float r=length(v);
+vec2 normal=v/max(r,.01);
+float rad=vortexRadius((p.y-foot)/(300.-foot));
+rad*=mix(1.,smoothstep(-6.,21.,p.y-foot),clamp(foot*.045,0.,1.));
+float core=0., dust=0.;
+vec3 fogColor=vec3(0.),dustColor=vec3(0.);
+if(r<rad*1.43+3. && p.y>foot-6.) {
+float twist=.27*t + h*2.1 + .35*sin(h*5.8-t*.22);
+vec2 rot=vec2(cos(twist),sin(twist));
+vec2 vrot=vec2(dot(v,rot),dot(v,vec2(-rot.y,rot.x)));
+vec3 swirl=vec3(vrot.x*.079,p.y*.047-t*.38,vrot.y*.079);
+float billow=n3(swirl*.47);
+float ripple=n3(swirl+vec3(2.8*billow,-.5,1.8*billow));
+float wisps=n3(vec3(vrot*.27,p.y*.07-t*.77)+vec3(2.9*ripple));
+float cork=p.y*.027+.69*billow+.19*ripple;
+vec2 ribDir=vec2(cos(cork)*vrot.x-sin(cork)*vrot.y,
+sin(cork)*vrot.x+cos(cork)*vrot.y)/max(.1,r);
+float ribbon=n3(vec3(ribDir*3.1,p.y*.012-t*.078));
+float relief=.54*ribbon+.46*wisps;
+if(detail>.015) relief=mix(relief,n3(vec3(ribDir*7.+vec2(.9*ribbon,1.1*ripple),
+p.y*.025-t*.16)),detail*.75);
+float braid=smoothstep(.22,.78,relief);
+float rag=.33*(billow-.5)+.22*(ripple-.5)+.11*(wisps-.5)+.23*(ribbon-.5);
+float shape=rad*(.96+rag+.105*(braid-.4));
+float gap=(r-shape)/max(2.7,rad*.20);
+float bulk=clamp(.58-gap,0.,1.);
+float sheath=max(0.,1.-abs(gap-.75)*1.6)*
+smoothstep(.35,.69,.55*ribbon+.45*braid)*(.095+.13*braid);
+core=(bulk*bulk*(.49+.47*ripple+.35*ribbon)+sheath)*
+smoothstep(foot-6.,foot+max(8.,foot*.37),p.y)*(1.-smoothstep(280.,343.,p.y));
+float facing=dot(normal,vec2(-.948,-.319));
+float lit=smoothstep(-.76,.98,facing+.40*(billow-.5)+.25*(ripple-.5));
+float striation=.125*(billow-.5)+.083*(ripple-.5)+.058*(wisps-.5)+.133*(ribbon-.5);
+float outer=smoothstep(.46,1.,r/max(rad,.1));
+striation+=outer*(.049*(braid-.39)+.15*sheath);
+fogColor=mix(vec3(.093,.117,.119),vec3(.337,.349,.304),lit)+striation;
+fogColor=mix(fogColor,vec3(.21,.235,.225)+striation*.56,smoothstep(239.,326.,p.y)*.87);
+}
+if(p.y<93.*dustSize && r<124.*dustSize) {
+float y=max(p.y,0.)/(1.73*dustSize);
+float spin=.28*t-y*.029;
+vec2 dv=(p.xz-footPos)/dustSize-vec2(.57*y,.06*y);
+vec2 dustRot=vec2(cos(spin)*dv.x-sin(spin)*dv.y,sin(spin)*dv.x+cos(spin)*dv.y);
+vec3 q=vec3(dustRot.x*.054,y*.10-t*.35,dustRot.y*.054);
+float broad=n3(q*.68);
+vec2 roll=vec2(q.x+.47*sin(q.z*1.75),q.y);
+float curl=1.9*broad+.55*sin(1.5*roll.x-t*.21);
+vec2 eddy=vec2(roll.x+.66*sin(curl+roll.y),roll.y+.78*cos(curl+roll.x));
+vec3 cell=vec3(eddy,q.z+.57*broad);
+float broken=n3(cell*1.75+1.4*broad);
+float crumbs=broken;
+if(detail>.015) crumbs=n3(cell*4.15+2.26*broken);
+float dScale=.79+.42*broad;
+float crown=length(vec3(dv.x*.019,dv.y*.024,(y-9.)*.048))/dScale;
+float lobe1=length(vec3((dustRot.x+19.)*.043,(dustRot.y-9.)*.042,(y-20.)*.055));
+vec2 localBurst=(p.xz-footPos)/dustSize-outbreak;
+float lobe2=length(vec3(localBurst,y-3.-23.*travel)*burstScale);
+float along=clamp(dot(localBurst+outbreak,outbreak)/max(dot(outbreak,outbreak),1.),0.,1.);
+vec2 behind=localBurst+outbreak*(1.-along);
+float skirt=length(vec3(behind/(12.+8.*along),(y-3.-16.*travel*along)/(8.+5.*along)));
+lobe2=min(lobe2,skirt+.21)+1.45*(1.-burstEnvelope);
+crown=min(crown,min(lobe1,lobe2)/dScale);
+vec2 tail=(p.xz-footPos)/dustSize-vec2(31.,4.);
+float fan=length(vec3(tail.x*.012,tail.y*.034,(y-1.)*.087))/dScale;
+float erosion=.43*broad+.34*broken+.23*crumbs;
+float scallop=.18*(1.-abs(2.*crumbs-1.))+.13*(broken-.5);
+crown-=scallop-.075;
+float c=smoothstep(0.,.62,1.1-crown+(erosion-.5)*.90);
+float f=smoothstep(0.,.65,1.-fan+(erosion-.5)*.8);
+dust=(c*.087+f*.024)*impact*(.40+.96*erosion);
+float light=clamp(.38-.40*dv.x/48.+1.06*(broad-.5)+.81*(broken-.5)+
+.57*(crumbs-.5)+.29*y/28.+.09*smoothstep(.68,1.02,crown),0.,1.);
+dustColor=mix(vec3(.126,.116,.095),vec3(.449,.390,.279),light);
+dustColor+=vec3(.034,.024,.012)*burstEnvelope*(1.-smoothstep(.68,1.24,lobe2));
+}
+float cond=core*.111;
+float extinction=cond+dust;
+if(extinction>.00001) {
+vec3 color=(cond*fogColor+dust*dustColor)/extinction;
+float a=(1.-exp(-stepSize*extinction))*(1.-sum.a);
+condMoment+=vec2(s,1.)*(a*cond/extinction);
+totalDepth+=a*s;
+sum+=vec4(color,1.)*a;
+if(sum.a>.987) break;
+}
+s+=stepSize;
+}
+if(detail>.015 && condMoment.y>.018) {
+float hPlane=(planeY-foot)/(300.-foot);
+float skinR=vortexRadius(hPlane);
+float shellDepth=closest-.87*sqrt(max(0.,skinR*skinR-offset2)/rr);
+float depth=mix(shellDepth,condMoment.x/condMoment.y,.24);
+vec3 p=ro+rd*depth;
+float h=p.y/300.;
+vec2 v=p.xz-origin-vortexBend(h,t);
+float spin=p.y*.022-.27*t-h*2.1-.32*sin(5.8*h-.22*t);
+vec2 rdir=vec2(cos(spin)*v.x-sin(spin)*v.y,sin(spin)*v.x+cos(spin)*v.y)/max(.1,length(v));
+float rise=p.y-6.7*t;
+float w=n3(vec3(rdir*3.7,rise*.032));
+float b=n3(vec3(rdir*8.3+vec2(1.7*w,-.72*w),rise*.036));
+float angularPixel=rayFootprint*depth/max(3.,length(v));
+float resolve=1.-smoothstep(.22,.82,angularPixel*17.);
+float thin=n3(vec3(rdir*17.+vec2(1.3*b+w,2.*w-b),rise*.061));
+float streaming=(.054*(b-.5)+.047*(thin-.5)*resolve)*(.40+.58*w);
+float strength=detail*condMoment.y*smoothstep(.01,.22,sum.a)*
+(1.-smoothstep(263.,320.,p.y));
+sum.rgb+=vec3(1.,1.,.94)*streaming*strength;
+}
+float dustAlpha=sum.a-condMoment.y;
+if(detail>.015 && dustAlpha>.035) {
+vec3 p=ro+rd*((totalDepth-condMoment.x)/dustAlpha);
+vec2 rel=(p.xz-footPos)/dustSize;
+float spin=.28*t-p.y*.017/dustSize;
+vec2 curl=vec2(rel.x*cos(spin)-rel.y*sin(spin),rel.x*sin(spin)+rel.y*cos(spin));
+vec3 q=vec3(curl.x,p.y/dustSize-3.1*t,curl.y)*.11;
+float w=n3(q*.50);
+vec3 rolled=q*1.12+vec3(1.65*w,.69*sin(2.1*w+q.x),1.12*w);
+float mound=n3(rolled), lit=n3(rolled+vec3(-.42,.52,-.13));
+float grit=n3(rolled*2.6+vec3(1.3*mound,-1.6*mound,mound));
+float illumination=(mound-lit)*.085+(grit-.50)*.041;
+sum.rgb+=vec3(1.,.92,.74)*illumination*detail*dustAlpha;
+}
+if(planeY<94.*dustSize && t>3.) {
+float column=clamp(planeY/dustSize,0.,90.);
+float shell=dustSize*(32.+.50*column);
+vec2 sep=ro.xz-footPos-vec2(.34*column,0.)*dustSize;
+float mid=-dot(sep,ray)/rr;
+vec2 lateral=sep+mid*ray;
+float chord=shell*shell-dot(lateral,lateral);
+if(chord>0.) {
+float halfSpan=sqrt(chord/rr);
+vec2 center=footPos+vec2(.34*column,0.)*dustSize;
+float footprint=max(.12,closest*rayFootprint);
+float fleck=debrisSpecks(ro+rd*(mid-halfSpan),center,t,dustSize,footprint);
+if(sum.a<.85) fleck+=(1.-sum.a)*debrisSpecks(ro+rd*(mid+halfSpan),center,t,dustSize,footprint);
+fleck=clamp(fleck*impact,0.,.86);
+sum=vec4(vec3(.15,.13,.09)*fleck,fleck)+sum*(1.-fleck);
+}
+}
+return sum;
+}
+vec4 shedVapor(vec3 ro, vec3 rd, float t, vec2 origin, float lifeClock, float side) {
+float life=fract(lifeClock);
+if(life<.04 || life>.95) return vec4(0.);
+float seed=fract(sin(floor(lifeClock)*72.67+side*83.32)*3271.85);
+float rise=smoothstep(.035,1.,life);
+float low=side<0.?68.:123.;
+float cy=low+seed*44.+rise*(57.+25.*seed);
+float hy=19.+13.*seed+13.*rise;
+float apex=115.*(1.-smoothstep(0.,9.,t));
+if(cy+hy<apex+3.) return vec4(0.);
+float angle=(side<0.?3.08:-.31)+(seed-.5)*.69+(.61-.16*seed)*rise;
+vec2 outDir=vec2(cos(angle),sin(angle)), tangent=vec2(-outDir.y,outDir.x);
+float rad=vortexRadius((cy-apex)/(300.-apex));
+float peel=smoothstep(.10,.84,life);
+float liftOff=.83+.54*peel;
+float drift=(16.+9.*seed)*peel;
+vec2 line=origin+vortexBend(cy/300.,t)+outDir*(rad*liftOff+drift);
+vec3 ctr=vec3(line.x,cy,line.y);
+float centerDist=dot(ctr-ro,rd);
+if(centerDist<0.) return vec4(0.);
+vec3 mid=ro+rd*centerDist;
+if(abs(mid.y-cy)>hy*1.23+6. || length(mid.xz-line)>hy*.72+20.) return vec4(0.);
+float fade=smoothstep(.04,.23,life)*(1.-smoothstep(.50,.95,life));
+float w=(5.7+2.9*seed)*(1.-.40*rise);
+float maxDepth=14.+5.*seed+4.*rise;
+vec4 vapor=vec4(0.);
+for(int j=0;j<5;j++) {
+vec3 pos=mid+rd*(float(j)-2.)*(maxDepth*.47);
+float y=(pos.y-cy)/hy;
+if(abs(y)>1.20) continue;
+vec2 rel=pos.xz-line;
+float across=dot(rel,outDir), deep=dot(rel,tangent);
+float roll=1.48*y+1.23*seed+.46*rise;
+float spine=hy*(.25*y+.24*sin(roll)+.19*y*y*peel);
+vec3 uv=vec3((across-spine)*.115,deep*.102,(pos.y-cy)*.068+life*.30);
+vec3 advection=vec3(.33*y*peel,1.37*life+.47*y*rise,-1.6*life);
+float lump=n3(uv*.76+advection+vec3(11.*seed,4.3,side*3.7));
+float scud=n3(uv*2.4+advection*2.1+vec3(1.5*lump,-.6*lump,1.1*lump));
+float thread=n3(uv*vec3(4.,3.,1.3)+advection*2.9+2.1*scud);
+float offset=(lump-.5)*(8.+5.*peel)+(scud-.5)*(3.+2.*peel);
+float crossWidth=(across-spine-offset)/w;
+float shell=abs(crossWidth)*.58+pow(abs(y),1.45)+.60*deep*deep/(maxDepth*maxDepth);
+float erosion=.63*(lump-.5)+.57*(scud-.5)+.28*(thread-.5);
+float d=smoothstep(-.10,.60,1.-shell+erosion)*
+smoothstep(.30,.67,.58*lump+.42*scud+.10*(1.-abs(y)));
+float holes=smoothstep(.43*rise,.56+.13*rise,.45*lump+.32*scud+.23*thread);
+d*=fade*holes*(.45+.55*thread)*smoothstep(apex,apex+15.,pos.y);
+float edge=smoothstep(.26,1.0,shell);
+vec3 shadow=vec3(.167,.202,.201), sunlit=vec3(.434,.455,.394);
+float light=clamp(.39+side*crossWidth*.19+.40*scud+.25*edge,0.,1.);
+vec3 color=mix(shadow,sunlit,light);
+float alpha=(1.-vapor.a)*(1.-exp(-d*maxDepth*.046));
+vapor+=vec4(color,1.)*alpha;
+}
+return vapor;
+}
+vec4 tornado(vec3 ro, vec3 rd, float t) {
+if(rd.y<-.006) return vec4(0.);
+vec3 center=vec3(track(t).x,161.,track(t).y)-ro;
+float mid=dot(center,rd);
+vec3 off=center-mid*rd;
+if(mid<0. || dot(off,off)>301.*301.)return vec4(0.);
+vec4 body=tornadoBody(ro,rd,t);
+vec2 origin=track(t);
+float distanceToStorm=dot(origin-ro.xz,rd.xz);
+if(distanceToStorm<=0.) return body;
+if(rd.y<0. && body.a>0.) {
+float front=max(1.,distanceToStorm/max(.01,dot(rd.xz,rd.xz))-83.);
+vec2 planting=ro.xz+rd.xz*front;
+float crop=smoothstep(3.38,3.94,abs(planting.x-roadX(planting.y)));
+float top=.79+.17*(n3(vec3(planting*.19,26.2))-.5);
+float opening=smoothstep(top-.35,top+.82,ro.y+rd.y*front);
+body*=mix(1.,opening,crop);
+}
+vec3 p=ro+rd*(distanceToStorm/max(.0001,dot(rd.xz,rd.xz)));
+if(p.y<40. || p.y>284. || abs(p.x-origin.x)>210.) return body;
+vec4 sheet=shedVapor(ro,rd,t,origin,t*.076+.105*sin(t*.134)+.27,-1.);
+vec4 second=shedVapor(ro,rd,t,origin,t*.057+.13*sin(t*.178+2.7)+.70,1.);
+sheet+=second*(1.-sheet.a);
+return sheet+body*(1.-sheet.a);
+}
+vec3 compositeLayer(vec3 background,vec4 layer){
+if(any(isnan(layer))||any(isinf(layer)))return background;
+return background*(1.-clamp(layer.a,0.,1.))+layer.rgb;
+}
+void main(){
+vec3 rd=normalize(fw+(rt*screen.x*aspect+up*screen.y)*lens);
+vec2 skyUV=.5+cacheScale*vec2(dot(rd,cacheRight),dot(rd,cacheUp))/max(dot(rd,cacheForward),.01);
+vec3 bg=rd.y>=0.?textureLod(skyMap,skyUV,0.).rgb:land(ro,rd,t,vec3(.6,.61,.53));
+vec4 v=tornado(ro,rd,t);
+bg=compositeLayer(bg,v);
+vec4 structures=skyline(ro,rd,t);
+bg=compositeLayer(bg,structures);
+float film=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+float lightSlot=exp(-pow(abs(rd.y-.012)*8.,1.35))*smoothstep(-.3,.9,dot(rd,normalize(vec3(-.67,.08,.85))));
+bg*=vec3(.983,1.005,.992);
+bg+=vec3(.018,.021,.002)*lightSlot;
+bg=(bg-.39)*1.09+.39;
+bg*=1.-.036*dot(screen,screen);
+pixel=vec4(bg+film*.012,1.);
+}`,'ro fw rt up aspect lens t cells skyMap cacheRight cacheUp cacheForward cacheScale');
+const volume=gl.createTexture(),bytes=new Uint8Array(64**3);
+let seed=903671;for(let k=0;k<bytes.length;k++){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;bytes[k]=seed&255}
+gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_3D,volume);
+gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,64,64,64,0,gl.RED,gl.UNSIGNED_BYTE,bytes);
+gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.activeTexture(gl.TEXTURE0);
+const vegetation=makeWheat(gl),chaff=makeChaff(gl);
+finishPass(clouds);finishPass(surface);
+const pr=surface.program,u=surface.uniforms;
+const skyBuffer=gl.createFramebuffer(),skyMap=gl.createTexture();
+gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,skyMap);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+let exposure=null,skyTime=-1,sw=0,sh=0;
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function expose(c,dw,dh,settled) {
+const skyScale=Math.min(exposure ? .93 : .60,Math.sqrt((settled?2600000:1400000)/(dw*dh)));
+const width=Math.max(1,Math.round(dw*skyScale)),height=Math.max(1,Math.round(dh*skyScale));
+const resize=width!==sw||height!==sh;
+const tolerance=.035*Math.min(1,c.aspect)*c.tanHalf;
+const refresh=resize||!exposure||Math.abs(time-skyTime)>.38||
+dot(c.forward,exposure.forward)<Math.cos(tolerance)||
+Math.abs(Math.log(c.tanHalf/exposure.tanHalf))>.07;
+if(!refresh)return;
+gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,skyMap);
+if(resize)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+gl.bindFramebuffer(gl.FRAMEBUFFER,skyBuffer);
+if(resize)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,skyMap,0);
+gl.viewport(0,0,width,height);gl.useProgram(clouds.program);
+const a=clouds.uniforms;
+gl.uniform1i(a.cells,1);gl.uniform3fv(a.rt,c.right);gl.uniform3fv(a.up,c.up);gl.uniform3fv(a.fw,c.forward);
+gl.uniform1f(a.lens,c.tanHalf*1.24);gl.uniform1f(a.aspect,c.aspect);gl.uniform1f(a.t,time);
+gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+exposure=c;skyTime=time;sw=width;sh=height;
+}
+const worldBuffer=gl.createFramebuffer(),worldColor=gl.createRenderbuffer();
+let worldWidth=0,worldHeight=0;
+function drawWorldInto(width,height){
+gl.bindFramebuffer(gl.FRAMEBUFFER,worldBuffer);
+if(width===worldWidth && height===worldHeight)return;
+gl.bindRenderbuffer(gl.RENDERBUFFER,worldColor);
+gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,width,height);
+gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,worldColor);
+worldWidth=width;worldHeight=height;
+}
+let renderId=0, density=1, sampleCount=0, meanMs=22, lastView=null, stillSince=0;
+let lastPaused=false,lastDetailed=false,lastTime=-1;
+const render=now=>{
+if(scenePicker.open){previous=null;return}
+const dt=previous===null?0:Math.max(0,(now-previous)*.001);
+previous=now;if(!paused)time+=dt;
+const w=canvas.clientWidth,h=canvas.clientHeight;
+const native=Math.min(devicePixelRatio||1,3,4096/Math.max(w,h),Math.sqrt(4200000/(w*h)));
+const c=camera.sample(time,w/h,now);
+const still=lastView && lastView.aspect===c.aspect &&
+dot(lastView.forward,c.forward)>.999999999999 &&
+Math.abs(lastView.tanHalf-c.tanHalf)<.0000001;
+if(!paused||!still||!lastPaused)stillSince=now;
+const detailed=paused && now-stillSince>=250;
+if(dt>0 && !paused && !lastPaused){
+meanMs=meanMs*.84+Math.min(dt*1000,180)*.16;
+if(++sampleCount>=18){
+if(meanMs<36)density=Math.min(native,density*(meanMs<25?1.24:1.08));
+if(meanMs>43)density=Math.max(Math.min(native,.72),density*.82);
+sampleCount=0;
+}
+}
+const sceneScale=detailed?native:Math.min(native,exposure?density:.79);
+const displayScale=detailed?native:Math.min(native,Math.max(1.5,sceneScale*1.42));
+const dw=Math.max(1,Math.round(w*sceneScale)),dh=Math.max(1,Math.round(h*sceneScale));
+const width=Math.max(1,Math.round(w*displayScale)),height=Math.max(1,Math.round(h*displayScale));
+const resize=canvas.width!==width||canvas.height!==height;
+const skip=paused && lastPaused && still && !resize && lastDetailed===detailed && lastTime===time;
+lastView=c;lastPaused=paused;lastDetailed=detailed;lastTime=time;
+write('camMode',c.manual?'FREE LOOK':'AUTO TRACK');
+if(skip){renderId=requestAnimationFrame(render);return}
+if(resize){canvas.width=width;canvas.height=height}
+expose(c,dw,dh,detailed);
+const upscale=width!==dw||height!==dh;
+if(upscale)drawWorldInto(dw,dh);
+gl.viewport(0,0,dw,dh);
+gl.useProgram(pr);gl.uniform1i(u.cells,1);gl.uniform1i(u.skyMap,2);
+gl.uniform3fv(u.cacheRight,exposure.right);gl.uniform3fv(u.cacheUp,exposure.up);gl.uniform3fv(u.cacheForward,exposure.forward);
+gl.uniform2f(u.cacheScale,.5/(1.24*exposure.tanHalf*exposure.aspect),.5/(1.24*exposure.tanHalf));
+gl.uniform3fv(u.ro,c.ro);gl.uniform3fv(u.fw,c.forward);gl.uniform3fv(u.rt,c.right);gl.uniform3fv(u.up,c.up);
+gl.uniform1f(u.lens,c.tanHalf);gl.uniform1f(u.aspect,c.aspect);gl.uniform1f(u.t,time);
+gl.drawArrays(gl.TRIANGLES,0,3);
+if(upscale){
+gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+gl.blitFramebuffer(0,0,dw,dh,0,0,width,height,gl.COLOR_BUFFER_BIT,gl.LINEAR);
+gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+gl.viewport(0,0,width,height);
+}
+vegetation({...c,time});chaff(c,time);
+const bearing=Math.round(c.heading)%360;
+write('bearing',['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing/45)%8]+' '+String(bearing).padStart(3,'0')+'°');
+write('zoom',c.zoom.toFixed(1)+'×');
+write('clock',String(Math.floor(time/60)).padStart(2,'0')+':'+String(Math.floor(time)%60).padStart(2,'0'));
+write('wind','SW '+Math.round(23+4.5*Math.sin(time*.39-1)+2.3*Math.sin(time*.18))+' mph');
+if(!document.hidden)renderId=requestAnimationFrame(render);
+};
+const visible=()=>{cancelAnimationFrame(renderId);previous=null;if(!document.hidden)renderId=requestAnimationFrame(render)};
+document.addEventListener('visibilitychange',visible);
+scenePicker.addEventListener('close',visible);
+canvas.addEventListener('webglcontextlost',e=>{
+e.preventDefault();cancelAnimationFrame(renderId);previous=null;
+document.removeEventListener('visibilitychange',visible);
+scenePicker.removeEventListener('close',visible);
+write('live','RESTORING');
+},{once:true});
+renderId=requestAnimationFrame(render);
+}
+canvas.addEventListener('webglcontextrestored',()=>{setup();setPlaying(!paused)});
+try{setup()}catch(e){console.error(e);const msg=document.createElement('p');msg.className='fallback';msg.textContent='This simulation needs WebGL 2. Open the file in a browser with hardware acceleration enabled.';canvas.parentNode.append(msg);$('live').textContent='UNAVAILABLE'}
+</script></body></html>
