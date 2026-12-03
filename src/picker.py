@@ -94,11 +94,12 @@ def decorate(html, key):
     html = html.replace('<div class="state"><i class="dot">', '<div class="header-actions"><div class="state"><i class="dot">', 1)
     html = html.replace('</header>', button + '</div></header>', 1)
     items = []
+    site_root = './' if key == 'kansas' else '../'
     for slug, (district, heading, _, _, color, _) in SCENES.items():
-        url = '/' if slug == 'kansas' else f'/{slug}/'
+        url = site_root if slug == 'kansas' else f'{site_root}{slug}/'
         current = ' aria-current="page"' if slug == key else ''
         check = '<svg class="icon scene-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>' if current else ''
-        items.append(f'<a class="scene-link" href="{url}" style="--scene-accent:{color}"{current}><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">{ICONS[slug]}</svg><img data-preview="/previews/{slug}.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>{escape(heading)}</strong><small>{escape(district)}</small></span>{check}</a>')
+        items.append(f'<a class="scene-link" href="{url}" style="--scene-accent:{color}"{current}><span class="scene-glyph scene-preview"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24">{ICONS[slug]}</svg><img data-preview="{site_root}previews/{slug}.webp" alt="" width="164" height="104" decoding="async"></span><span class="scene-text"><strong>{escape(heading)}</strong><small>{escape(district)}</small></span>{check}</a>')
     close = '<button id="closeScenes" type="button" aria-label="Close scene picker"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>'
     dialog = f'<dialog id="scenePicker" class="scene-picker" aria-labelledby="scenePickerTitle"><div class="scene-picker-head"><h2 id="scenePickerTitle">Scenes</h2>{close}</div><nav class="scene-list" aria-label="Storm scenes">{"".join(items)}</nav></dialog>'
     html = html.replace('</footer>', '</footer>\n' + dialog, 1)

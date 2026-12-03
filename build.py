@@ -33,9 +33,10 @@ def pack(page):
     return page[:start] + "\n".join(lines) + "\n" + page[end:]
 
 if __name__ == "__main__":
+    publish = root / "docs"
     for key in SCENES:
         if not (source / key / "surface.glsl").exists():
             raise FileNotFoundError(f"Missing scene source for {key}")
-        dest = root / "dist" if key == "kansas" else root / "dist" / key
+        dest = publish if key == "kansas" else publish / key
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(pack(render_scene(key)))
