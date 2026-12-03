@@ -1,41 +1,58 @@
 # Stormfield
 
-Four interactive, procedurally rendered storm scenes. Drag to look around, pinch or scroll to zoom, or let the camera follow the storm.
+<a href="https://stormfield-kansas-plains.andydrewie.chatgpt.site/"><img src="media/stormfield-cover.jpg" alt="A tornado touches down beyond a Kansas dirt road. Wind bends the wheat beneath a green wall cloud." width="100%"></a>
 
-## Set up GitHub Pages from a phone
+Watch a funnel touch down from the edge of a Kansas wheat field. Turn around and you can follow the same gust through the stalks behind you. Stormfield puts you inside four different storms, each drawn live in your browser.
 
-1. Sign in to GitHub in Safari or Chrome and open the [new repository form](https://github.com/new?name=stormfield&visibility=public).
-2. Select the account that will own the site. Choose **Public** and give the repository a name such as `stormfield`. Leave the template, README, `.gitignore`, and license options empty. This lets the first push bring over Stormfield’s existing history.
-3. Tap **Create repository**. Copy the repository URL from the address bar. When you’re ready to transfer the project, give that URL to the person handling the push. The prepared branch is `main`.
-4. After `main` and its `docs` folder appear in the repository, open **Settings → Pages**. On a narrow screen, **Settings** may be in the repository’s overflow menu.
-5. Under **Build and deployment**, choose **Deploy from a branch**, then **main** and **/docs**. Tap **Save**.
-6. When publication finishes, open **Visit site** in the Pages settings. A repository named `stormfield` under a personal account normally publishes at `https://USERNAME.github.io/stormfield/`. Open **Scenes** and tap another location to check the published navigation.
+**[Step onto the Kansas dirt road →](https://stormfield-kansas-plains.andydrewie.chatgpt.site/)**
 
-[GitHub’s publishing-source instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-from-a-branch)
+## Choose a storm
 
-## Build and update
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://stormfield-kansas-plains.andydrewie.chatgpt.site/"><img src="media/kansas.webp" alt="A dark funnel below the wall cloud, with a dirt road cutting through golden wheat"><br><strong>Prairie supercell</strong></a><br>
+      <em>Central Kansas</em><br>
+      Watch a wave pass through the wheat as dust gathers under the funnel.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://stormfield-kansas-plains.andydrewie.chatgpt.site/colorado/"><img src="media/colorado.webp" alt="A slender rope tornado twists over open ranchland in the last light"><br><strong>Sunset rope tornado</strong></a><br>
+      <em>Colorado High Plains</em><br>
+      Follow the sunlit edge of the rope down to a plume of copper dust.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://stormfield-kansas-plains.andydrewie.chatgpt.site/florida/"><img src="media/florida.webp" alt="A pale waterspout meets a white ring of spray beyond the mangroves"><br><strong>Coastal waterspout</strong></a><br>
+      <em>Florida Keys</em><br>
+      From the mangrove shore, look for the ring of white spray where the funnel meets the water.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://stormfield-kansas-plains.andydrewie.chatgpt.site/oklahoma/"><img src="media/oklahoma.webp" alt="A broad tornado crosses the dim horizon beyond a sheltered farmhouse porch"><br><strong>Blue-hour wedge</strong></a><br>
+      <em>Oklahoma wheat country</em><br>
+      Wait on the porch for a flash inside the clouds to reveal the wedge through the rain.
+    </td>
+  </tr>
+</table>
 
-Edit the scene sources in `src/`, then run the following from the repository root with Python 3.
+Drag to look through 360°. Pinch or scroll to zoom up to 3.5×. After five seconds without input, the camera begins following the storm again. Tap **Hide controls** for a clear view, or **Scenes** to change locations.
+
+<details>
+<summary><strong>How it works &amp; how to run it locally</strong></summary>
+
+Each storm lives in a self-contained HTML file. WebGL shaders draw the clouds, condensation and terrain. The plants, dust and spray are generated in code. The cover and gallery above are stills from the running scenes.
+
+From the repository root, serve the included pages with Python 3.
+
+```sh
+python3 -m http.server 8008 --directory docs
+```
+
+Open [localhost:8008](http://localhost:8008/). To change a scene, edit its files in `src/`, then rebuild and check its navigation.
 
 ```sh
 python3 -B build.py
 python3 -B tests/pages_paths.py
 ```
 
-Commit the edited sources and rebuilt `docs/` files together. GitHub Pages serves the contents of `docs/`. The scene picker and its preview images use relative URLs so the repository can have any name.
-
-## Restore the transfer bundle
-
-The `stormfield-github.bundle` download contains the complete `main` history. To restore it on a machine with Git, run this in the folder containing the download.
-
-```sh
-git clone --branch main stormfield-github.bundle stormfield
-```
-
-To transfer that clone to an empty GitHub repository, replace `OWNER/REPO` with its actual owner and name. The GitHub account used to push needs write access to the destination.
-
-```sh
-cd stormfield
-git remote set-url origin https://github.com/OWNER/REPO.git
-git push -u origin main
-```
+</details>
